@@ -30,9 +30,9 @@
   }
   body[data-phase=draw] .curtain, body[data-phase=reading] .curtain { transform:scale(1.18); }
 
-  main { width:min(640px,58vw); margin:0 auto; padding:27vh 0 64px; text-align:center; }
+  main { width:min(760px,62vw); margin:0 auto; padding:25vh 0 64px; text-align:center; }
   h1 { font-size:2.75rem; line-height:1.2; margin:0 0 12px; font-weight:700; }
-  h2 { font-size:1.5rem; line-height:1.4; margin:0; font-weight:700; }
+  h2 { font-size:1.5rem; line-height:1.4; margin:0; font-weight:700; text-wrap:balance; }
   h1:focus, h2:focus { outline:none; }
   p { margin:0; }
   .dim { color:var(--dim); }
@@ -41,11 +41,11 @@
   button:focus-visible { outline:2px solid var(--gold); outline-offset:4px; border-radius:8px; }
 
   /* 시작 화면 */
-  .spreads { display:flex; justify-content:center; gap:56px; margin-top:32px; }
+  .spreads { display:flex; justify-content:center; gap:72px; margin-top:28px; --w:140px; }
   .spread { display:grid; justify-items:center; gap:14px; }
-  .spread .pile { display:flex; height:138px; align-items:center; }
-  .spread .pile i { width:88px; aspect-ratio:2/3; border-radius:6px; background:url(images/card-back.webp) center/cover; box-shadow:0 6px 16px #0007; transition:transform .3s; }
-  .spread .pile i + i { margin-left:-56px; }
+  .spread .pile { display:flex; align-items:center; }
+  .spread .pile i { width:var(--w); aspect-ratio:2/3; border-radius:6px; background:url(images/card-back.webp) center/cover; box-shadow:0 6px 16px #0007; transition:transform .3s; }
+  .spread .pile i + i { margin-left:calc(var(--w)*-.7); }
   .spread:hover .pile i { transform:translateY(-6px); }
   .spread:hover .pile i:first-child:not(:only-child) { transform:translate(-8px,-4px) rotate(-6deg); }
   .spread:hover .pile i:last-child:not(:only-child) { transform:translate(8px,-4px) rotate(6deg); }
@@ -53,11 +53,12 @@
   .spread small { display:block; font-size:.875rem; color:var(--dim); }
 
   /* 카드 고르기 */
-  .fan { margin-top:28px; }
+  .fan { margin:28px auto 0; max-width:720px; --w:min(128px,10vw); --n:11; }
   .row { display:flex; justify-content:center; }
-  .row + .row { margin-top:-24px; }
+  .row + .row { margin-top:-28px; }
   .row button {
-    flex:0 0 auto; width:92px; aspect-ratio:2/3; margin-left:-40px; border-radius:6px;
+    flex:0 0 auto; width:var(--w); aspect-ratio:2/3; border-radius:6px;
+    margin-left:calc((100% - var(--w))/(var(--n) - 1) - var(--w));
     background:url(images/card-back.webp) center/cover; box-shadow:-3px 4px 10px #0008;
     transform:translateY(var(--y)) rotate(var(--r)); transition:transform .25s, box-shadow .25s;
     animation:deal .5s backwards; animation-delay:calc(var(--i)*22ms);
@@ -69,11 +70,11 @@
 
   /* 결과 */
   .cards { display:flex; justify-content:center; gap:24px; margin-top:28px; }
-  .slot { flex:1 1 0; min-width:0; max-width:200px; }
+  .slot { flex:1 1 0; min-width:0; max-width:240px; }
   .cards.one .slot { max-width:420px; }
   .pos { color:var(--lotus); margin-bottom:8px; }
-  .card { display:block; width:100%; max-width:180px; margin:0 auto; perspective:900px; container-type:inline-size; }
-  .cards.one .card { max-width:210px; }
+  .card { display:block; width:100%; max-width:240px; margin:0 auto; perspective:900px; container-type:inline-size; }
+  .cards.one .card { max-width:280px; }
   .inner { display:block; position:relative; aspect-ratio:2/3; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.3,.7,.2,1); }
   .card:not(.open):hover .inner { transform:translateY(-6px); }
   .card.open { cursor:default; }
@@ -117,6 +118,22 @@
   .again:hover { background:var(--gold); color:#2c2038; }
   .fine { margin-top:18px; font-size:.875rem; color:var(--dim); }
 
+  /* PC: 속커튼이 닫혀 있다가 양옆으로 걷힌다 (기본 상태 = 걷힌 모양) */
+  @media (min-width:1001px) {
+    .stage::before, .stage::after {
+      content:""; position:absolute; z-index:-1; top:0; bottom:0; width:50.2%; transform:scaleX(.16);
+      background:
+        linear-gradient(90deg,transparent 95%,#8f6d35 95%,#e2c283 95.5%,#b8925a 96.2%,#a8483a 96.2%,#7d3030 98.9%,#e2c283 98.9%,#8f6d35 100%),
+        linear-gradient(#0d0a2366,transparent 45%,#5a2a5099),
+        repeating-linear-gradient(90deg,#17133a 0,#2b2560 2.6%,#40377c 4.2%,#2c2663 5.8%,#17133a 8.2%);
+    }
+    .stage::before { left:0; transform-origin:0 0; animation:open-left 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
+    .stage::after { left:100%; transform-origin:0 0; transform:scaleX(-.16); animation:open-right 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
+    main { animation:appear 1s 2.1s backwards; }
+  }
+  @keyframes open-left { from { transform:scaleX(1); } }
+  @keyframes open-right { from { transform:scaleX(-1); } }
+  @keyframes appear { from { opacity:0; } }
   @media (max-width:1000px) {
     .bg { background-size:auto 165%; }
     .stage { position:absolute; }
@@ -124,23 +141,38 @@
     body[data-phase=draw] .curtain, body[data-phase=reading] .curtain { transform:none; }
     main { width:min(600px,100% - 32px); padding-top:max(86px,16vw); }
     main > section > header { max-width:56%; min-height:max(150px,28vw); margin:0 auto; }
+    .fan { --w:min(118px,16vw); }
   }
   @media (max-width:560px) {
-    h1 { font-size:2rem; }
+    /* 세로 커튼: 좌우 반쪽으로 나눠 시작하면 열린다 */
+    .curtain { width:135vw; aspect-ratio:756/1344; background:none; }
+    .curtain::before, .curtain::after { content:""; position:absolute; top:0; width:50%; height:100%; background:url(images/background-effect-mobile.webp) 0 0/200% 100% no-repeat; transition:transform 1.4s cubic-bezier(.3,.7,.2,1); }
+    .curtain::before { left:0; }
+    .curtain::after { right:0; background-position:100% 0; }
+    body:not([data-phase=intro]) .curtain::before { transform:translate(-26%,-15.5%); }
+    body:not([data-phase=intro]) .curtain::after { transform:translate(26%,-15.5%); }
+    main { padding-top:39vw; }
+    #intro > header { max-width:168px; min-height:0; }
+    #intro > header p { font-size:.9375rem; line-height:1.6; text-wrap:balance; }
+    h1 { font-size:1.75rem; margin-bottom:8px; }
     h2 { font-size:1.25rem; }
     main > section > header { max-width:210px; }
-    .spreads { gap:28px; margin-top:44px; }
-    .fan { margin-top:52px; }
-    .row button { width:62px; margin-left:-34px; }
-    .row + .row { margin-top:4px; }
-    .cards { margin-top:44px; }
+    .spreads { flex-direction:column; align-items:center; gap:18px; margin-top:20px; --w:clamp(92px,14.5vh,150px); }
+    .spread { gap:10px; }
+    .fan { margin-top:8px; --w:min(116px,30vw); --n:8; }
+    .row + .row { margin-top:-14px; }
+    body:not([data-phase=intro]) main { padding-top:56px; }
+    #draw > header { min-height:104px; }
+    #reading > header { min-height:64px; }
+    .cards { margin-top:12px; }
+    .cards:not(.one) { margin-top:64px; }
     .cards:not(.one) { flex-direction:column; gap:28px; }
-    .cards:not(.one) .slot { max-width:none; display:grid; grid-template-columns:124px 1fr; column-gap:18px; text-align:left; align-items:start; }
+    .cards:not(.one) .slot { max-width:none; display:grid; grid-template-columns:46% 1fr; column-gap:16px; text-align:left; align-items:start; }
     .cards:not(.one) .pos { grid-column:1/-1; }
     .cards:not(.one) .read { margin-top:0; }
   }
   @media (prefers-reduced-motion:reduce) {
-    *, *::before { animation:none !important; transition:none !important; }
+    *, *::before, *::after { animation:none !important; transition:none !important; }
   }
 </style>
 </head>
@@ -234,11 +266,13 @@ function startDraw(n) {
   shuffle();
   $('drawTitle').textContent = n === 1 ? '마음이 가는 카드를 한 장 고르세요' : '마음이 가는 카드를 세 장 고르세요';
   updateCount();
-  $('fan').replaceChildren(...[0, 1].map(r => {
+  const perRow = matchMedia('(max-width:560px)').matches ? [8, 7, 7] : [11, 11];
+  $('fan').replaceChildren(...perRow.map((len, r) => {
+    const first = perRow.slice(0, r).reduce((a, b) => a + b, 0);
     const row = document.createElement('div');
     row.className = 'row';
-    for (let k = 0; k < 11; k++) {
-      const i = r * 11 + k, off = k - 5;
+    for (let k = 0; k < len; k++) {
+      const i = first + k, off = k - (len - 1) / 2;
       const b = document.createElement('button');
       b.style.cssText = `--i:${i};--r:${off * 1.6}deg;--y:${off * off * 1.1}px`;
       b.setAttribute('aria-label', `${i + 1}번째 카드`);
