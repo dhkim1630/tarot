@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<title>달빛 타로</title>
+<style>
+  :root {
+    --indigo:#211d43; --plum:#4b2848; --ivory:#f3e7cf; --dim:#cdbfb8;
+    --gold:#d3ae6d; --lotus:#eda594;
+    --serif:"Gowun Batang","Nanum Myeongjo",AppleMyungjo,"Malgun Gothic",serif;
+    color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; min-height:100svh; overflow-x:hidden; color:var(--ivory);
+    font-family:var(--serif); line-height:1.7; word-break:keep-all;
+    background:linear-gradient(var(--indigo),var(--plum)) fixed;
+  }
+  .bg, .stage { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .curtain { position:absolute; inset:0; }
+  .bg { z-index:-2; background:url(images/background.webp) center/cover; transition:opacity 1s; }
+  body[data-phase=reading] .bg { opacity:.35; }
+  .stage { z-index:-1; }
+  .curtain {
+    background:url(images/background-effect.webp) center/100% 100% no-repeat;
+    transform-origin:50% 35%; transition:transform 1.4s cubic-bezier(.2,.7,.2,1);
+  }
+  body[data-phase=draw] .curtain, body[data-phase=reading] .curtain { transform:scale(1.18); }
+
+  main { width:min(640px,58vw); margin:0 auto; padding:27vh 0 64px; text-align:center; }
+  h1 { font-size:2.75rem; line-height:1.2; margin:0 0 12px; font-weight:700; }
+  h2 { font-size:1.5rem; line-height:1.4; margin:0; font-weight:700; }
+  h1:focus, h2:focus { outline:none; }
+  p { margin:0; }
+  .dim { color:var(--dim); }
+  [hidden] { display:none !important; }
+  button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
+  button:focus-visible { outline:2px solid var(--gold); outline-offset:4px; border-radius:8px; }
+
+  /* 시작 화면 */
+  .spreads { display:flex; justify-content:center; gap:56px; margin-top:32px; }
+  .spread { display:grid; justify-items:center; gap:14px; }
+  .spread .pile { display:flex; height:138px; align-items:center; }
+  .spread .pile i { width:88px; aspect-ratio:2/3; border-radius:6px; background:url(images/card-back.webp) center/cover; box-shadow:0 6px 16px #0007; transition:transform .3s; }
+  .spread .pile i + i { margin-left:-56px; }
+  .spread:hover .pile i { transform:translateY(-6px); }
+  .spread:hover .pile i:first-child:not(:only-child) { transform:translate(-8px,-4px) rotate(-6deg); }
+  .spread:hover .pile i:last-child:not(:only-child) { transform:translate(8px,-4px) rotate(6deg); }
+  .spread b { font-size:1.1rem; }
+  .spread small { display:block; font-size:.875rem; color:var(--dim); }
+
+  /* 카드 고르기 */
+  .fan { margin-top:28px; }
+  .row { display:flex; justify-content:center; }
+  .row + .row { margin-top:-24px; }
+  .row button {
+    flex:0 0 auto; width:92px; aspect-ratio:2/3; margin-left:-40px; border-radius:6px;
+    background:url(images/card-back.webp) center/cover; box-shadow:-3px 4px 10px #0008;
+    transform:translateY(var(--y)) rotate(var(--r)); transition:transform .25s, box-shadow .25s;
+    animation:deal .5s backwards; animation-delay:calc(var(--i)*22ms);
+  }
+  .row button:first-child { margin-left:0; }
+  .row button:hover { transform:translateY(calc(var(--y) - 12px)) rotate(var(--r)); }
+  .row button[aria-pressed=true] { transform:translateY(calc(var(--y) - 24px)) rotate(var(--r)); box-shadow:0 0 0 2px var(--gold),0 0 22px #d3ae6d99; }
+  @keyframes deal { from { opacity:0; transform:translateY(60px); } }
+
+  /* 결과 */
+  .cards { display:flex; justify-content:center; gap:24px; margin-top:28px; }
+  .slot { flex:1 1 0; min-width:0; max-width:200px; }
+  .cards.one .slot { max-width:420px; }
+  .pos { color:var(--lotus); margin-bottom:8px; }
+  .card { display:block; width:100%; max-width:180px; margin:0 auto; perspective:900px; container-type:inline-size; }
+  .cards.one .card { max-width:210px; }
+  .inner { display:block; position:relative; aspect-ratio:2/3; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.3,.7,.2,1); }
+  .card:not(.open):hover .inner { transform:translateY(-6px); }
+  .card.open { cursor:default; }
+  .card.open .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; border-radius:8px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 8px 22px #0008; }
+  .back { background:url(images/card-back.webp) center/cover; }
+  .front { transform:rotateY(180deg); background:var(--indigo); display:flex; flex-direction:column; }
+  .front.rev { transform:rotateY(180deg) rotate(180deg); }
+  .art { flex:none; aspect-ratio:132/164; background:url(images/card-front-sheet.jpg) 0 0/600% 400%; }
+  .plate { flex:1; display:grid; place-content:center; background:var(--ivory); color:#2c2038; font-weight:700; font-size:9.5cqw; line-height:1; }
+  .read { margin-top:16px; animation:rise .6s .45s backwards; }
+  .read h3 { margin:0; font-size:1.2rem; line-height:1.4; }
+  .read small { display:block; font-size:.875rem; color:var(--dim); margin-bottom:8px; }
+  .read p { font-size:1rem; }
+  @keyframes rise { from { opacity:0; transform:translateY(10px); } }
+  .closing { margin-top:36px; animation:rise .6s .8s backwards; }
+  .flow { font-size:1.25rem; font-weight:700; margin-bottom:6px; }
+  .again { margin-top:24px; padding:10px 26px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; }
+  .again:hover { background:var(--gold); color:#2c2038; }
+  .fine { margin-top:18px; font-size:.875rem; color:var(--dim); }
+
+  @media (max-width:1000px) {
+    .bg { background-size:auto 165%; }
+    .stage { position:absolute; }
+    .curtain { inset:0 auto auto 50%; width:max(100%,480px); aspect-ratio:1344/756; translate:-50% 0; transform-origin:50% 0; }
+    body[data-phase=draw] .curtain, body[data-phase=reading] .curtain { transform:none; }
+    main { width:min(600px,100% - 32px); padding-top:max(86px,16vw); }
+    main > section > header { max-width:56%; min-height:max(150px,28vw); margin:0 auto; }
+  }
+  @media (max-width:560px) {
+    h1 { font-size:2rem; }
+    h2 { font-size:1.25rem; }
+    main > section > header { max-width:210px; }
+    .spreads { gap:28px; margin-top:44px; }
+    .fan { margin-top:52px; }
+    .row button { width:62px; margin-left:-34px; }
+    .row + .row { margin-top:4px; }
+    .cards { margin-top:44px; }
+    .cards:not(.one) { flex-direction:column; gap:28px; }
+    .cards:not(.one) .slot { max-width:none; display:grid; grid-template-columns:124px 1fr; column-gap:18px; text-align:left; align-items:start; }
+    .cards:not(.one) .pos { grid-column:1/-1; }
+    .cards:not(.one) .read { margin-top:0; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before { animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body data-phase="intro">
+<div class="bg"></div>
+<div class="stage"><div class="curtain"></div></div>
+<main>
+  <section id="intro">
+    <header>
+      <h1 tabindex="-1">달빛 타로</h1>
+      <p>마음에 둔 질문을 하나 떠올린 뒤, 카드를 펼치세요.</p>
+    </header>
+    <div class="spreads">
+      <button class="spread" data-count="1"><span class="pile"><i></i></span><span><b>오늘의 카드</b><small>한 장</small></span></button>
+      <button class="spread" data-count="3"><span class="pile"><i></i><i></i><i></i></span><span><b>과거, 현재, 미래</b><small>세 장</small></span></button>
+    </div>
+  </section>
+
+  <section id="draw" hidden>
+    <header>
+      <h2 tabindex="-1" id="drawTitle"></h2>
+      <p class="dim" id="drawCount" aria-live="polite"></p>
+    </header>
+    <div class="fan" id="fan"></div>
+  </section>
+
+  <section id="reading" hidden>
+    <header>
+      <h2 tabindex="-1" id="readTitle"></h2>
+      <p class="dim" id="readHint"></p>
+    </header>
+    <div class="cards" id="cards"></div>
+    <div class="closing" id="closing" hidden>
+      <div id="summary"></div>
+      <button class="again" id="again">다시 뽑기</button>
+      <p class="fine">타로는 재미로 즐겨 주세요. 중요한 결정은 직접 판단하시는 것이 좋습니다.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+// [이름, 영문 이름, 정방향 핵심어, 정방향 풀이, 역방향 핵심어, 역방향 풀이]  순서 = 시트의 칸 순서
+const CARDS = [
+  ['바보','The Fool','새로운 시작','아직 정해진 것이 없어 오히려 자유롭습니다. 가벼운 마음으로 첫발을 떼어 보세요.','성급함','발밑을 보지 않고 걷는 모습입니다. 출발하기 전에 빠뜨린 것이 없는지 살펴보세요.'],
+  ['마법사','The Magician','실행력','필요한 도구는 이미 손안에 있습니다. 생각해 둔 일을 행동으로 옮기기 좋습니다.','흩어진 힘','재능은 있지만 힘이 여러 곳에 나뉘어 있습니다. 한 가지를 골라 집중해 보세요.'],
+  ['여사제','The High Priestess','직감','답은 바깥보다 마음속에 있습니다. 서두르지 말고 조용히 느껴지는 것을 따라가세요.','놓친 신호','이미 느끼고도 모른 척한 것이 있을 수 있습니다. 그 느낌을 다시 들여다보세요.'],
+  ['여황제','The Empress','풍요','정성을 들인 것이 자라나는 때입니다. 자신과 주변을 넉넉하게 돌보세요.','지친 돌봄','남을 챙기느라 내 몫이 비어 있습니다. 먼저 나를 쉬게 해 주세요.'],
+  ['황제','The Emperor','안정된 질서','기준을 세우면 일이 단단해집니다. 책임을 맡아 직접 이끌어 보세요.','고집','지키려는 마음이 너무 굳어 있습니다. 규칙 하나를 느슨하게 풀어 보세요.'],
+  ['교황','The Hierophant','배움','믿을 만한 사람의 조언이 길을 열어 줍니다. 검증된 방법을 따라도 좋습니다.','나만의 방식','익숙한 관습이 맞지 않는 옷처럼 느껴집니다. 내게 맞는 방법을 찾아보세요.'],
+  ['연인','The Lovers','마음의 선택','마음이 통하는 관계나 중요한 선택을 뜻합니다. 진심이 향하는 쪽을 고르세요.','어긋남','서로 원하는 것이 조금 다릅니다. 짐작하지 말고 솔직하게 이야기해 보세요.'],
+  ['전차','The Chariot','전진','방향이 정해졌다면 밀고 나갈 때입니다. 흔들리는 마음만 잘 붙잡으세요.','엇갈린 방향','속도는 있는데 방향이 갈립니다. 잠시 멈춰 어디로 가는지 확인하세요.'],
+  ['힘','Strength','부드러운 용기','밀어붙이기보다 다독이는 힘이 통합니다. 인내가 상황을 풀어 줍니다.','약해진 자신감','스스로를 실제보다 작게 보고 있습니다. 지금까지 해낸 일을 떠올려 보세요.'],
+  ['은둔자','The Hermit','깊은 성찰','혼자 있는 시간이 등불이 됩니다. 한 걸음 물러나 생각을 정리해 보세요.','고립','혼자 오래 고민했습니다. 가까운 사람에게 말을 꺼내 보세요.'],
+  ['운명의 수레바퀴','Wheel of Fortune','전환점','흐름이 바뀌고 있습니다. 찾아온 기회를 가볍게 붙잡아 보세요.','더딘 흐름','뜻대로 되지 않는 때입니다. 바퀴는 다시 도니 무리하지 말고 기다리세요.'],
+  ['정의','Justice','균형','사실을 있는 그대로 보면 답이 나옵니다. 공정한 결정이 좋은 결과로 돌아옵니다.','기울어진 저울','한쪽 이야기만 듣고 있을 수 있습니다. 반대편의 입장도 살펴보세요.'],
+  ['매달린 사람','The Hanged Man','다른 시선','멈춘 시간에도 의미가 있습니다. 거꾸로 보면 몰랐던 길이 보입니다.','헛된 기다림','기다리기만 해서는 달라지지 않습니다. 내려놓을 것을 정해 보세요.'],
+  ['죽음','Death','끝과 새 출발','한 시기가 마무리되고 새 장이 열립니다. 떠나는 것을 편히 보내 주세요.','미룬 작별','끝난 것을 붙잡고 있습니다. 놓아야 빈자리에 새것이 들어옵니다.'],
+  ['절제','Temperance','조화','서로 다른 것을 알맞게 섞는 때입니다. 천천히 맞춰 가면 편안해집니다.','지나침','어느 한쪽으로 치우쳐 있습니다. 일이든 쉼이든 양을 조절해 보세요.'],
+  ['악마','The Devil','집착','벗어나기 어려운 유혹이나 습관을 뜻합니다. 사슬은 생각보다 느슨합니다.','풀려남','묶여 있던 것에서 벗어나고 있습니다. 되돌아가지 않도록 거리를 두세요.'],
+  ['탑','The Tower','갑작스러운 변화','믿던 것이 흔들릴 수 있습니다. 무너진 자리에서 진짜 필요한 것이 드러납니다.','미뤄진 변화','바꿔야 한다는 것을 이미 알고 있습니다. 작은 것부터 먼저 고쳐 보세요.'],
+  ['별','The Star','희망','어려움 뒤에 맑은 기운이 찾아옵니다. 바라는 것을 다시 그려도 좋습니다.','흐려진 희망','기대가 식어 있습니다. 큰 꿈보다 오늘의 작은 기쁨부터 챙겨 보세요.'],
+  ['달','The Moon','불확실함','모든 것이 또렷하지는 않습니다. 결론을 서두르지 말고 더 지켜보세요.','걷히는 안개','오해나 불안이 조금씩 풀립니다. 이제 사실을 확인해 볼 때입니다.'],
+  ['태양','The Sun','기쁨','밝고 따뜻한 기운이 가득합니다. 자신 있게 드러내면 좋은 반응이 옵니다.','가려진 햇살','좋은 일이 있는데도 알아채지 못하고 있습니다. 가진 것을 다시 세어 보세요.'],
+  ['심판','Judgement','깨어남','지난 노력이 답을 받는 때입니다. 마음이 부르는 쪽으로 다시 일어서세요.','자책','지난 일을 너무 엄하게 재고 있습니다. 배운 것만 남기고 용서해 주세요.'],
+  ['세계','The World','완성','하나의 여정이 잘 마무리됩니다. 충분히 축하하고 다음 길을 바라보세요.','마지막 한 걸음','거의 다 왔지만 매듭이 남았습니다. 끝내지 못한 한 가지를 마치세요.']
+];
+const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+
+const $ = id => document.getElementById(id);
+let count = 1, deck = [], picked = [], opened = 0, locked = false;
+
+const random = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+function shuffle() {
+  deck = CARDS.map((_, id) => ({ id, rev: random(2) === 1 }));
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+}
+
+function show(phase) {
+  document.body.dataset.phase = phase;
+  ['intro', 'draw', 'reading'].forEach(id => { $(id).hidden = id !== phase; });
+  window.scrollTo(0, 0);
+  $(phase).querySelector('h1,h2').focus({ preventScroll: true });
+}
+
+function startDraw(n) {
+  count = n; picked = []; locked = false;
+  shuffle();
+  $('drawTitle').textContent = n === 1 ? '마음이 가는 카드를 한 장 고르세요' : '마음이 가는 카드를 세 장 고르세요';
+  updateCount();
+  $('fan').replaceChildren(...[0, 1].map(r => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    for (let k = 0; k < 11; k++) {
+      const i = r * 11 + k, off = k - 5;
+      const b = document.createElement('button');
+      b.style.cssText = `--i:${i};--r:${off * 1.6}deg;--y:${off * off * 1.1}px`;
+      b.setAttribute('aria-label', `${i + 1}번째 카드`);
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => pick(i, b));
+      row.append(b);
+    }
+    return row;
+  }));
+  show('draw');
+}
+
+function updateCount() {
+  $('drawCount').textContent = count === 1 ? '22장이 잘 섞여 있습니다.' : `${count}장 중 ${picked.length}장 골랐습니다.`;
+}
+
+function pick(i, button) {
+  if (locked) return;
+  const at = picked.indexOf(i);
+  if (at >= 0) picked.splice(at, 1); else picked.push(i);
+  button.setAttribute('aria-pressed', String(at < 0));
+  updateCount();
+  if (picked.length === count) {
+    locked = true;
+    setTimeout(startReading, 700);
+  }
+}
+
+function startReading() {
+  opened = 0;
+  const labels = count === 1 ? ['오늘의 카드'] : ['과거', '현재', '미래'];
+  $('readTitle').textContent = count === 1 ? '오늘의 카드' : '과거, 현재, 미래';
+  $('readHint').textContent = '카드를 눌러 뒤집으세요.';
+  $('closing').hidden = true;
+  $('cards').className = count === 1 ? 'cards one' : 'cards';
+  $('cards').replaceChildren(...picked.map((p, n) => makeSlot(deck[p], labels[n])));
+  show('reading');
+}
+
+function makeSlot({ id, rev }, label) {
+  const [ko, en, upKey, upText, revKey, revText] = CARDS[id];
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  slot.innerHTML = `${count > 1 ? `<p class="pos">${label}</p>` : ''}
+    <button class="card" aria-label="${label} 카드 뒤집기"><span class="inner">
+      <span class="face back"></span>
+      <span class="face front${rev ? ' rev' : ''}"><span class="art" style="background-position:${(id % 6) * 20}% ${Math.floor(id / 6) * 100 / 3}%"></span><span class="plate">${ROMAN[id]}</span></span>
+    </span></button>
+    <div aria-live="polite"></div>`;
+  const card = slot.querySelector('.card');
+  card.addEventListener('click', () => {
+    if (card.classList.contains('open')) return;
+    card.classList.add('open');
+    card.setAttribute('aria-label', `${ko} ${rev ? '역방향' : '정방향'}`);
+    slot.lastElementChild.innerHTML = `<div class="read"><h3>${ko}</h3><small>${en}, ${rev ? '역방향' : '정방향'}</small><p>${rev ? revText : upText}</p></div>`;
+    if (++opened === count) finish();
+  });
+  return slot;
+}
+
+function finish() {
+  const keys = picked.map(p => CARDS[deck[p].id][deck[p].rev ? 4 : 2]);
+  const revs = picked.filter(p => deck[p].rev).length;
+  $('readHint').textContent = '';
+  const note = count === 1 ? '오늘 하루 이 말을 마음에 담아 두세요.'
+    : revs === 0 ? '세 장 모두 바로 선 카드라 흐름이 막힘없이 이어집니다.'
+    : revs === 3 ? '세 장 모두 거꾸로 선 카드입니다. 지금은 속도보다 점검이 필요한 때입니다.'
+    : revs === 2 ? '거꾸로 선 카드가 두 장입니다. 서두르지 말고 풀리지 않은 부분부터 살펴보세요.'
+    : '대체로 순조롭지만, 거꾸로 선 카드 한 장이 살펴볼 곳을 알려 줍니다.';
+  $('summary').innerHTML = `<p class="flow">${keys.join(' → ')}</p><p>${note}</p>`;
+  $('closing').hidden = false;
+}
+
+document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', () => startDraw(Number(b.dataset.count))));
+$('again').addEventListener('click', () => show('intro'));
+</script>
+</body>
+</html>
