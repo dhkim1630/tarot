@@ -28,7 +28,7 @@
     background:url(images/background-effect.webp) center/100% 100% no-repeat;
     transform-origin:50% 35%; transition:transform 1.4s cubic-bezier(.2,.7,.2,1);
   }
-  body[data-phase=draw] .curtain, body[data-phase=reading] .curtain { transform:scale(1.18); }
+  body:not([data-phase=intro]) .curtain { transform:scale(1.18); }
 
   main { width:min(760px,62vw); margin:0 auto; padding:25vh 0 64px; text-align:center; }
   h1 { font-size:2.75rem; line-height:1.2; margin:0 0 12px; font-weight:700; }
@@ -51,6 +51,13 @@
   .spread:hover .pile i:last-child:not(:only-child) { transform:translate(8px,-4px) rotate(6deg); }
   .spread b { font-size:1.1rem; }
   .spread small { display:block; font-size:.875rem; color:var(--dim); }
+
+  /* 주제 고르기 */
+  .topics { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:32px; }
+  .topics button { container-type:inline-size; display:flex; flex-direction:column; aspect-ratio:2/3; border-radius:8px; overflow:hidden; box-shadow:0 8px 22px #0008; transition:transform .25s, box-shadow .25s; }
+  .topics button:hover { transform:translateY(-8px); box-shadow:0 0 0 2px var(--gold),0 12px 26px #0009; }
+  .topics .art { width:100%; }
+  .topics .plate { width:100%; font-size:11cqw; }
 
   /* 카드 고르기 */
   .fan { margin:28px auto 0; max-width:720px; --w:min(128px,10vw); --n:11; }
@@ -111,6 +118,7 @@
   .read h3 { margin:0; font-size:1.2rem; line-height:1.4; }
   .read small { display:block; font-size:.875rem; color:var(--dim); margin-bottom:8px; }
   .read p { font-size:1rem; }
+  .read p + p { margin-top:8px; }
   @keyframes rise { from { opacity:0; transform:translateY(10px); } }
   .closing { margin-top:36px; animation:rise .6s .8s backwards; }
   .flow { font-size:1.25rem; font-weight:700; margin-bottom:6px; }
@@ -122,14 +130,14 @@
   @media (min-width:1001px) {
     .stage::before, .stage::after {
       content:""; position:absolute; z-index:-1; top:0; bottom:0; width:50.2%; transform:scaleX(.16);
-      background:
-        linear-gradient(90deg,transparent 95%,#8f6d35 95%,#e2c283 95.5%,#b8925a 96.2%,#a8483a 96.2%,#7d3030 98.9%,#e2c283 98.9%,#8f6d35 100%),
-        linear-gradient(#0d0a2366,transparent 45%,#5a2a5099),
-        repeating-linear-gradient(90deg,#17133a 0,#2b2560 2.6%,#40377c 4.2%,#2c2663 5.8%,#17133a 8.2%);
+      background:#2f2350 url(images/background-curtain.jpg) 100% 0/100% 100%;
     }
-    .stage::before { left:0; transform-origin:0 0; animation:open-left 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
-    .stage::after { left:100%; transform-origin:0 0; transform:scaleX(-.16); animation:open-right 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
-    main { animation:appear 1s 2.1s backwards; }
+    .stage::before { left:0; transform-origin:0 0; }
+    .stage::after { left:100%; transform-origin:0 0; transform:scaleX(-.16); }
+    /* opening은 첫 접속 때만 붙어 있다 */
+    .opening .stage::before { animation:open-left 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
+    .opening .stage::after { animation:open-right 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
+    .opening main { animation:appear 1s 2.1s backwards; }
   }
   @keyframes open-left { from { transform:scaleX(1); } }
   @keyframes open-right { from { transform:scaleX(-1); } }
@@ -138,7 +146,7 @@
     .bg { background-size:auto 165%; }
     .stage { position:absolute; }
     .curtain { inset:0 auto auto 50%; width:max(100%,480px); aspect-ratio:1344/756; translate:-50% 0; transform-origin:50% 0; }
-    body[data-phase=draw] .curtain, body[data-phase=reading] .curtain { transform:none; }
+    body:not([data-phase=intro]) .curtain { transform:none; }
     main { width:min(600px,100% - 32px); padding-top:max(86px,16vw); }
     main > section > header { max-width:56%; min-height:max(150px,28vw); margin:0 auto; }
     .fan { --w:min(118px,16vw); }
@@ -159,6 +167,7 @@
     main > section > header { max-width:210px; }
     .spreads { flex-direction:column; align-items:center; gap:18px; margin-top:20px; --w:clamp(92px,14.5vh,150px); }
     .spread { gap:10px; }
+    .topics { grid-template-columns:repeat(2,1fr); gap:16px; margin:16px auto 0; width:min(100%,46vh,340px); }
     .fan { margin-top:8px; --w:min(116px,30vw); --n:8; }
     .row + .row { margin-top:-14px; }
     body:not([data-phase=intro]) main { padding-top:56px; }
@@ -176,7 +185,7 @@
   }
 </style>
 </head>
-<body data-phase="intro">
+<body data-phase="intro" class="opening">
 <div class="bg"></div>
 <div class="stage"><div class="curtain"></div></div>
 <main>
@@ -188,6 +197,18 @@
     <div class="spreads">
       <button class="spread" data-count="1"><span class="pile"><i></i></span><span><b>오늘의 카드</b><small>한 장</small></span></button>
       <button class="spread" data-count="3"><span class="pile"><i></i><i></i><i></i></span><span><b>과거, 현재, 미래</b><small>세 장</small></span></button>
+    </div>
+  </section>
+
+  <section id="topic" hidden>
+    <header>
+      <h2 tabindex="-1">무엇이 궁금하세요?</h2>
+    </header>
+    <div class="topics">
+      <button data-topic="all"><span class="art c10"></span><span class="plate">전반</span></button>
+      <button data-topic="love"><span class="art c6"></span><span class="plate">연애</span></button>
+      <button data-topic="work"><span class="art c7"></span><span class="plate">일</span></button>
+      <button data-topic="money"><span class="art c3"></span><span class="plate">돈</span></button>
     </div>
   </section>
 
@@ -239,10 +260,86 @@ const CARDS = [
   ['심판','Judgement','깨어남','지난 노력이 답을 받는 때입니다. 마음이 부르는 쪽으로 다시 일어서세요.','자책','지난 일을 너무 엄하게 재고 있습니다. 배운 것만 남기고 용서해 주세요.'],
   ['세계','The World','완성','하나의 여정이 잘 마무리됩니다. 충분히 축하하고 다음 길을 바라보세요.','마지막 한 걸음','거의 다 왔지만 매듭이 남았습니다. 끝내지 못한 한 가지를 마치세요.']
 ];
+// 카드별 [정방향, 역방향] 풀이. 순서는 CARDS와 같다.
+// 각 줄: [과거, 미래, 연애 상태, 연애 조언, 일 상태, 일 조언, 돈 상태, 돈 조언]
+const DEPTH = [
+  [['계산 없이 뛰어든 용기가 지금의 길을 열었습니다.','예상하지 못한 새 출발이 다가옵니다. 가볍게 떠날 준비를 해 두세요.','설레는 새 만남','결과를 미리 정하지 말고 함께하는 시간을 즐겨 보세요.','처음 해 보는 도전','서툴러도 괜찮으니 작게 시작해 보세요.','새로운 것에 쓰고 싶은 마음','쓰기 전에 한도를 먼저 정해 두세요.'],
+   ['준비 없이 서둘렀던 일이 아직 흔적으로 남아 있습니다.','급하게 결정할 일이 생길 수 있습니다. 하루만 더 생각해도 늦지 않습니다.','앞서 나간 마음','상대의 속도를 살피며 천천히 다가가세요.','준비가 덜 된 시작','빠진 것을 적어 보고 순서를 다시 정하세요.','즉흥적인 지출','사고 싶은 것은 며칠 뒤에 다시 살펴보세요.']],
+  [['스스로 해낸 경험이 지금의 자신감을 만들었습니다.','가진 재능을 보여 줄 자리가 생깁니다. 보여 줄 것을 미리 다듬어 두세요.','마음을 끄는 대화','먼저 말을 걸면 분위기가 풀립니다.','실력을 보여 줄 기회','생각만 하던 계획을 오늘 한 단계 옮겨 보세요.','재능을 수입으로 바꿀 가능성','잘하는 일의 값을 스스로 낮추지 마세요.'],
+   ['여러 일에 힘을 나누느라 제 실력을 다 보이지 못했습니다.','할 일이 한꺼번에 몰릴 수 있습니다. 가장 중요한 하나를 미리 정해 두세요.','말과 마음의 차이','멋진 말보다 솔직한 한마디를 건네세요.','흩어진 집중력','동시에 하던 일을 하나로 줄여 보세요.','말만 그럴듯한 제안','조건을 글로 확인한 뒤에 결정하세요.']],
+  [['말하지 않고 품어 둔 마음이 지금까지 영향을 주고 있습니다.','감춰졌던 사실을 자연스럽게 알게 됩니다. 억지로 캐묻지 않아도 됩니다.','말로 하지 않은 호감','서두르지 말고 상대의 작은 신호를 살펴보세요.','조용히 쌓이는 실력','나서기 전에 자료를 더 읽고 정리해 두세요.','아직 드러나지 않은 정보','모르는 부분이 풀릴 때까지 결정을 미루세요.'],
+   ['이상하다고 느끼면서도 그냥 넘긴 순간이 있었습니다.','마음의 소리가 점점 커집니다. 이번에는 흘려듣지 마세요.','숨긴 서운함','짐작만 하지 말고 조용히 물어보세요.','공유되지 않은 정보','당연하다고 여긴 부분을 한 번 더 확인하세요.','미처 살피지 못한 조건','작은 글씨로 적힌 내용까지 읽어 보세요.']],
+  [['누군가의 따뜻한 보살핌이 지금의 바탕이 되었습니다.','돌봐 온 일에서 열매가 맺힙니다. 나눌수록 더 넉넉해집니다.','다정하고 편안한 애정','맛있는 식사처럼 함께 누릴 시간을 만드세요.','잘 자라는 결과물','서두르지 말고 지금처럼 꾸준히 가꾸세요.','넉넉해지는 흐름','여유가 생긴 만큼 조금은 떼어 모아 두세요.'],
+   ['남을 먼저 챙기느라 정작 자신은 돌보지 못했습니다.','쉬어야 한다는 신호가 옵니다. 지치기 전에 쉴 날을 정해 두세요.','한쪽으로 기운 돌봄','챙겨 주기만 하지 말고 바라는 것도 말해 보세요.','막혀 버린 아이디어','자리를 벗어나 쉬고 나면 실마리가 보입니다.','기분을 달래려는 소비','돈을 쓰지 않는 휴식을 먼저 찾아보세요.']],
+  [['규칙을 세우고 버텨 온 시간이 든든한 뼈대가 되었습니다.','책임 있는 역할을 맡게 될 수 있습니다. 기준을 분명히 하면 잘 해냅니다.','믿음직한 관계','약속을 지키는 모습이 가장 큰 표현이 됩니다.','탄탄한 체계','할 일과 맡을 사람을 분명하게 정하세요.','안정적인 관리','수입과 지출을 표로 정리해 보세요.'],
+   ['누군가의 강한 통제나 스스로 세운 엄격함에 눌려 있었습니다.','주도권을 두고 부딪칠 수 있습니다. 이기기보다 맞춰 갈 방법을 찾으세요.','이기려는 마음','옳고 그름을 따지기 전에 이유를 들어 보세요.','굳어 버린 방식','다른 사람의 제안을 하나만 받아들여 보세요.','지나치게 조이는 예산','지킬 수 있는 만큼으로 계획을 고쳐 보세요.']],
+  [['믿을 만한 가르침이나 집안의 가치관이 지금의 기준이 되었습니다.','좋은 조언자를 만나게 됩니다. 궁금한 것을 미리 적어 두세요.','서로를 존중하는 진지함','앞으로 어떤 관계를 바라는지 이야기해 보세요.','배우며 자라는 과정','경험 많은 사람에게 조언을 구해 보세요.','검증된 방식의 안정감','기본에 충실한 저축부터 시작하세요.'],
+   ['남들이 정한 틀에 맞추느라 답답했던 때가 있었습니다.','익숙한 방식과 다른 선택을 하게 됩니다. 이유가 분명하면 괜찮습니다.','주변의 시선','남의 기준보다 두 사람의 생각을 먼저 맞춰 보세요.','낡은 관행과의 부딪힘','바꾸고 싶은 점을 근거와 함께 제안해 보세요.','남을 따라 한 결정','내 형편에 맞는 방법인지 다시 따져 보세요.']],
+  [['마음을 따라 내린 선택이 지금의 관계와 길을 만들었습니다.','마음을 정해야 할 순간이 옵니다. 진심으로 원하는 쪽을 고르면 후회가 적습니다.','서로에게 끌리는 마음','좋아하는 마음을 분명하게 표현해 보세요.','잘 맞는 협력','뜻이 통하는 사람과 함께해 보세요.','가치관이 담긴 선택','정말 아끼는 것에 쓰고 나머지는 줄이세요.'],
+   ['마음이 엇갈렸거나 선택을 미뤘던 일이 남아 있습니다.','생각의 차이가 드러날 수 있습니다. 솔직한 대화가 거리를 좁혀 줍니다.','엇갈린 기대','서로 바라는 것을 하나씩 말해 보세요.','맞지 않는 협력','역할과 목표를 처음부터 다시 맞추세요.','서로 다른 소비 기준','함께 쓰는 돈은 기준부터 합의하세요.']],
+  [['굳은 의지로 밀고 나간 일이 여기까지 이끌었습니다.','움직임이 빨라집니다. 목적지를 분명히 하면 원하는 곳에 닿습니다.','적극적인 표현','망설이던 약속을 먼저 잡아 보세요.','빠르게 나아가는 추진력','목표를 하나로 정하고 끝까지 밀어 보세요.','뚜렷한 목표','모을 금액과 날짜를 정하면 속도가 붙습니다.'],
+   ['방향이 정해지지 않은 채 바쁘게 달린 때가 있었습니다.','잠시 길이 막힐 수 있습니다. 멈춘 김에 방향을 다시 확인하세요.','서로 다른 속도','앞서 가지 말고 나란히 걷는 법을 찾아보세요.','제자리를 도는 바쁨','오늘 할 일 가운데 하나를 과감히 빼 보세요.','통제를 벗어난 지출','자동으로 나가는 돈부터 점검하세요.']],
+  [['어려운 상황을 참을성 있게 견딘 경험이 힘이 되었습니다.','부드러운 태도로 어려운 일을 풀어냅니다. 조급해하지 않아도 됩니다.','따뜻한 인내','고치려 하기보다 먼저 다독여 주세요.','침착한 대응력','힘든 상대일수록 차분하게 말해 보세요.','꾸준한 자제력','작은 금액이라도 계속 모으는 쪽이 이깁니다.'],
+   ['자신을 믿지 못해 물러섰던 순간이 있었습니다.','마음이 약해질 때가 올 수 있습니다. 주변의 응원을 받아들이세요.','작아진 마음','사랑받을 자격을 따로 증명하지 않아도 됩니다.','떨어진 자신감','이미 해낸 일을 세 가지만 적어 보세요.','불안에서 나온 지출','마음이 가라앉은 뒤에 지갑을 여세요.']],
+  [['혼자 깊이 고민한 시간이 생각의 뿌리가 되었습니다.','조용히 자신을 돌아볼 시간이 필요해집니다. 그 끝에서 답을 만납니다.','혼자만의 시간','외로움을 서둘러 채우지 말고 원하는 사랑을 그려 보세요.','깊이 파고드는 집중','방해받지 않는 시간을 따로 마련하세요.','차분한 점검','지난 몇 달의 지출을 천천히 살펴보세요.'],
+   ['마음을 닫고 혼자 버텼던 때가 있었습니다.','혼자 해결하기 어려운 일이 생길 수 있습니다. 도움을 청할 사람을 떠올려 두세요.','멀어진 거리','짧은 안부라도 먼저 보내 보세요.','혼자 떠안은 부담','막힌 부분을 동료에게 털어놓으세요.','혼자 끙끙 앓는 걱정','믿을 만한 사람이나 상담 창구에 물어보세요.']],
+  [['뜻밖의 계기가 흐름을 바꾸어 여기까지 오게 했습니다.','흐름이 바뀌는 때가 옵니다. 준비해 둔 만큼 기회가 커집니다.','우연처럼 다가온 인연','평소와 다른 자리에도 나가 보세요.','새로운 흐름','변화에 맞춰 계획을 유연하게 고치세요.','수입과 지출의 변화','좋을 때 조금 남겨 두면 든든합니다.'],
+   ['애써도 풀리지 않던 시기를 지나왔습니다.','같은 문제가 되풀이될 수 있습니다. 이번에는 다른 방법을 써 보세요.','되풀이되는 다툼','늘 같은 데서 막힌다면 대화 방식을 바꿔 보세요.','늦어지는 일정','여유 시간을 두고 다시 계획하세요.','예상 밖의 지출','비상금을 조금이라도 마련해 두세요.']],
+  [['공정하게 판단하고 책임진 일이 신뢰로 남았습니다.','미뤄 둔 문제에 결론이 납니다. 정직하게 임하면 떳떳합니다.','서로 대등한 관계','주고받는 마음이 고른지 함께 살펴보세요.','합리적인 평가','한 일을 기록으로 남겨 근거를 갖추세요.','분명한 셈','계약과 정산은 꼼꼼히 확인하세요.'],
+   ['억울했거나 한쪽 말만 듣고 내린 판단이 있었습니다.','공평하지 않다고 느낄 일이 생길 수 있습니다. 감정보다 사실을 먼저 정리하세요.','쌓인 불공평함','서운함을 탓이 아닌 부탁으로 바꿔 말해 보세요.','치우친 역할 분담','맡은 일을 목록으로 만들어 다시 나누세요.','맞지 않는 계산','영수증과 내역을 하나씩 맞춰 보세요.']],
+  [['멈춰 서서 기다린 시간이 새로운 눈을 갖게 했습니다.','잠시 기다려야 할 일이 생깁니다. 그사이 다른 길이 눈에 들어옵니다.','상대를 이해하는 시간','상대의 자리에서 한 번 생각해 보세요.','잠시 멈춘 진행','순서를 거꾸로 짚어 보면 답이 보입니다.','잠시 멈춘 흐름','서두르지 말고 더 살펴본 뒤 결정하세요.'],
+   ['참기만 하느라 때를 놓친 일이 있었습니다.','더 미룰 수 없는 때가 옵니다. 내려놓을 것과 지킬 것을 나눠 보세요.','혼자만 하는 희생','참고 있는 것을 하나만 솔직하게 말해 보세요.','끝없이 미룬 결정','마감일을 정하고 그날 결론을 내리세요.','성과 없이 이어지는 지출','계속 들일 이유가 있는지 다시 따져 보세요.']],
+  [['무언가를 떠나보낸 뒤 삶의 방향이 달라졌습니다.','한 시기가 끝나고 새로운 장이 열립니다. 정리할 것을 먼저 정리하세요.','관계의 큰 변화','예전 모습에 매이지 말고 새로운 관계를 만들어 가세요.','역할의 전환','끝낼 일을 마무리해야 새 일이 들어옵니다.','오래된 습관과의 작별','쓰지 않는 구독과 물건부터 정리하세요.'],
+   ['끝내야 할 일을 끝내지 못한 채 지나왔습니다.','변화를 더 피하기 어려워집니다. 작은 정리부터 시작하면 덜 힘듭니다.','놓지 못한 미련','마음속으로라도 작별 인사를 해 보세요.','변화를 피하는 마음','달라질 때 얻는 것을 적어 보세요.','되풀이되는 낡은 소비','하나만 골라 이번 달에 끊어 보세요.']],
+  [['서로 다른 것을 맞춰 가며 균형을 배운 시간이었습니다.','들쭉날쭉하던 일이 차츰 고르게 맞춰집니다. 천천히 가도 충분합니다.','편안한 조화','서로의 생활 리듬을 존중해 주세요.','매끄러운 협업','중간에서 의견을 이어 주는 역할이 빛납니다.','알맞은 균형','쓰는 돈과 모으는 돈의 비율을 정해 보세요.'],
+   ['어느 한쪽에 치우쳐 몸과 마음이 지친 적이 있었습니다.','균형이 흔들릴 수 있습니다. 넘치는 것부터 조금 덜어 내세요.','온도 차이','뜨겁거나 차가운 말을 하기 전에 한숨 돌리세요.','일과 쉼의 불균형','퇴근 시간을 먼저 정하고 일을 시작하세요.','들쭉날쭉한 지출','일주일 단위로 쓸 돈을 나눠 보세요.']],
+  [['끊기 어려운 습관이나 관계에 오래 묶여 있었습니다.','강한 유혹이 찾아올 수 있습니다. 넘지 않을 선을 미리 그어 두세요.','강하게 끌리는 집착','사랑과 불안을 구분해 보세요.','빠져나오기 힘든 부담','내가 정말 해야 하는 일인지 되물어 보세요.','참기 어려운 유혹','결제 수단을 손이 덜 가는 곳에 두세요.'],
+   ['묶여 있던 것에서 빠져나오려고 애쓴 때가 있었습니다.','오래된 부담에서 풀려납니다. 가벼워진 자리를 좋은 습관으로 채우세요.','건강한 거리','나를 편하게 해 주는 사람 곁에 머무르세요.','가벼워진 책임','덜어 낸 자리에 하고 싶던 일을 넣어 보세요.','줄어드는 부담','갚을 것과 줄일 것을 순서대로 정리하세요.']],
+  [['갑작스러운 일이 믿고 있던 것을 흔들어 놓았습니다.','예상 밖의 변화가 생길 수 있습니다. 흔들린 뒤에 더 단단한 바닥이 드러납니다.','갑자기 드러난 진심','놀란 마음을 추스른 뒤에 이야기를 나누세요.','갑작스러운 계획 변경','급한 것부터 하나씩 처리하세요.','뜻밖의 큰 지출','꼭 필요한 지출만 남기고 잠시 멈추세요.'],
+   ['무너질 것을 알면서도 애써 버텼던 때가 있었습니다.','미뤄 온 변화가 다가옵니다. 스스로 먼저 바꾸면 충격이 작아집니다.','덮어 둔 문제','작은 불편일 때 먼저 꺼내 보세요.','위태로운 버팀','흔들리는 부분을 미리 알리고 도움을 구하세요.','외면해 온 부담','피하던 내역을 오늘 한 번만 열어 보세요.']],
+  [['힘든 때에도 놓지 않은 희망이 길을 비춰 주었습니다.','마음이 맑아지고 바라던 일에 빛이 듭니다. 원하는 것을 구체적으로 그려 보세요.','맑고 솔직한 호감','꾸미지 않은 모습을 보여 주세요.','밝아지는 전망','오래 품어 온 목표를 다시 꺼내 보세요.','서서히 나아지는 형편','길게 보고 꾸준히 이어 가세요.'],
+   ['기대가 꺾여 마음이 식었던 때가 있었습니다.','의욕이 떨어질 수 있습니다. 작은 성공을 자주 만들어 두세요.','식어 버린 기대','처음 좋아했던 점을 하나 떠올려 보세요.','흐려진 목표','큰 목표를 이번 주에 할 일로 쪼개 보세요.','막연한 걱정','실제 금액을 적어 보면 불안이 줄어듭니다.']],
+  [['사실을 다 알지 못한 채 불안 속에서 지나온 때가 있었습니다.','한동안 흐릿한 상황이 이어질 수 있습니다. 확실해질 때까지 천천히 걸으세요.','알기 어려운 속마음','상상으로 채우지 말고 직접 확인해 보세요.','분명하지 않은 상황','지시와 일정을 글로 남겨 확인하세요.','흐릿한 조건','이해되지 않는 제안에는 서명하지 마세요.'],
+   ['오해와 걱정이 조금씩 걷히기 시작한 때였습니다.','감춰졌던 것이 드러나며 마음이 놓입니다. 사실을 차분히 받아들이세요.','풀려 가는 오해','먼저 이야기를 꺼내면 금세 가까워집니다.','또렷해지는 방향','미뤄 둔 질문을 이제 꺼내 보세요.','밝혀지는 실제 형편','확인된 숫자를 바탕으로 계획을 세우세요.']],
+  [['환하게 인정받고 기뻐했던 기억이 힘이 되고 있습니다.','밝은 소식이 다가옵니다. 기쁨을 주변과 나누면 더 커집니다.','밝고 따뜻한 애정','좋아하는 마음을 숨기지 말고 웃으며 전하세요.','눈에 띄는 성과','해낸 일을 자신 있게 알리세요.','기분 좋은 여유','기쁜 만큼 쓰되 일부는 남겨 두세요.'],
+   ['좋은 일이 있었지만 마음껏 기뻐하지 못했습니다.','기쁨이 조금 늦게 올 수 있습니다. 구름 뒤에도 해는 떠 있습니다.','표현되지 않은 고마움','당연하게 여긴 일에 고맙다고 말해 보세요.','늦어지는 인정','결과를 보기 쉽게 정리해 다시 보여 주세요.','지나친 낙관','들어올 돈보다 가진 돈을 기준으로 쓰세요.']],
+  [['지난 일을 돌아보고 다시 일어선 순간이 있었습니다.','중요한 부름이나 결과를 받게 됩니다. 마음이 이끄는 쪽으로 답하세요.','다시 이어지는 마음','지난 일을 정리하고 새 마음으로 마주하세요.','노력에 대한 응답','그동안의 경험을 하나로 모아 보여 주세요.','지난 선택의 결산','잘된 일과 아쉬운 일을 나눠 적어 보세요.'],
+   ['스스로를 너무 엄하게 탓했던 때가 있었습니다.','결정을 앞두고 망설일 수 있습니다. 완벽하지 않아도 답할 수 있습니다.','지난 상처에 대한 후회','사과할 것은 사과하고 자신도 용서해 주세요.','평가에 대한 두려움','의견을 비난이 아닌 정보로 받아들여 보세요.','지난 지출에 대한 후회','탓하기보다 다음 규칙을 하나 정하세요.']],
+  [['하나의 과정을 끝까지 마친 경험이 자산이 되었습니다.','오래 이어 온 일이 결실을 맺습니다. 끝맺음과 함께 더 넓은 길이 보입니다.','깊어진 신뢰','함께 지나온 시간을 축하해 보세요.','완성된 결과','마무리를 즐긴 뒤 다음 목표를 정하세요.','이루어진 목표','모은 이유를 떠올리며 알맞게 쓰세요.'],
+   ['거의 다 이루고도 매듭을 짓지 못한 일이 있었습니다.','끝이 조금 늦어질 수 있습니다. 남은 한 가지를 찾으면 금방 풀립니다.','덜 끝난 이야기','남겨 둔 말을 전하고 마음을 정리하세요.','마무리를 앞둔 멈춤','새 일을 벌이기 전에 하나를 먼저 끝내세요.','조금 모자란 목표','기간을 조금 늘려 끝까지 채워 보세요.']]
+];
+
+const TOPICS = {
+  all: { label: '전반' },
+  love: { label: '연애', at: 2, there: '연애에는', about: '연애에서는' },
+  work: { label: '일', at: 4, there: '일에는', about: '일에서는' },
+  money: { label: '돈', at: 6, there: '돈 문제에는', about: '돈 문제에서는' }
+};
+
+// 받침에 맞는 조사를 붙인다
+const josa = (word, withFinal, without) => word + ((word.charCodeAt(word.length - 1) - 0xAC00) % 28 ? withFinal : without);
+
+// 자리(today, past, present, future)와 주제에 맞는 문단들
+function interpret(id, rev, position, topicKey) {
+  const general = CARDS[id][rev ? 5 : 3];
+  const d = DEPTH[id][rev ? 1 : 0];
+  const lines = [position === 'past' ? d[0] : position === 'future' ? d[1] : general];
+  const tp = TOPICS[topicKey];
+  if (tp.at) {
+    const state = d[tp.at], advice = d[tp.at + 1];
+    lines.push({
+      today: `${tp.about} ${josa(state, '을', '를')} 뜻합니다. ${advice}`,
+      past: `그때 ${tp.there} ${josa(state, '이', '가')} 있었습니다.`,
+      present: `지금 ${tp.there} ${josa(state, '이', '가')} 있습니다. ${advice}`,
+      future: `${tp.about} ${josa(state, '이', '가')} 찾아올 수 있습니다. ${advice}`
+    }[position]);
+  }
+  return lines;
+}
 const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
 
 const $ = id => document.getElementById(id);
-let count = 1, deck = [], picked = [], opened = 0, locked = false;
+let count = 1, topic = 'all', deck = [], picked = [], opened = 0, locked = false;
 
 const random = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
@@ -256,13 +353,15 @@ function shuffle() {
 
 function show(phase) {
   document.body.dataset.phase = phase;
-  ['intro', 'draw', 'reading'].forEach(id => { $(id).hidden = id !== phase; });
+  document.body.classList.remove('opening');
+  ['intro', 'topic', 'draw', 'reading'].forEach(id => { $(id).hidden = id !== phase; });
   window.scrollTo(0, 0);
   $(phase).querySelector('h1,h2').focus({ preventScroll: true });
 }
 
-function startDraw(n) {
-  count = n; picked = []; locked = false;
+function startDraw(key) {
+  const n = count;
+  topic = key; picked = []; locked = false;
   shuffle();
   $('drawTitle').textContent = n === 1 ? '마음이 가는 카드를 한 장 고르세요' : '마음이 가는 카드를 세 장 고르세요';
   updateCount();
@@ -304,16 +403,17 @@ function pick(i, button) {
 function startReading() {
   opened = 0;
   const labels = count === 1 ? ['오늘의 카드'] : ['과거', '현재', '미래'];
-  $('readTitle').textContent = count === 1 ? '오늘의 카드' : '과거, 현재, 미래';
+  const name = TOPICS[topic].at ? TOPICS[topic].label : '';
+  $('readTitle').textContent = count === 1 ? `오늘의 ${name || '카드'}` : `${name && name + '의 '}과거, 현재, 미래`;
   $('readHint').textContent = '카드를 눌러 뒤집으세요.';
   $('closing').hidden = true;
   $('cards').className = count === 1 ? 'cards one' : 'cards';
-  $('cards').replaceChildren(...picked.map((p, n) => makeSlot(deck[p], labels[n])));
+  $('cards').replaceChildren(...picked.map((p, n) => makeSlot(deck[p], labels[n], count === 1 ? 'today' : ['past', 'present', 'future'][n])));
   show('reading');
 }
 
-function makeSlot({ id, rev }, label) {
-  const [ko, en, upKey, upText, revKey, revText] = CARDS[id];
+function makeSlot({ id, rev }, label, position) {
+  const [ko, en] = CARDS[id];
   const slot = document.createElement('div');
   slot.className = 'slot';
   slot.innerHTML = `${count > 1 ? `<p class="pos">${label}</p>` : ''}
@@ -327,7 +427,7 @@ function makeSlot({ id, rev }, label) {
     if (card.classList.contains('open')) return;
     card.classList.add('open');
     card.setAttribute('aria-label', `${ko} ${rev ? '역방향' : '정방향'}`);
-    slot.lastElementChild.innerHTML = `<div class="read"><h3>${ko}</h3><small>${en}, ${rev ? '역방향' : '정방향'}</small><p>${rev ? revText : upText}</p></div>`;
+    slot.lastElementChild.innerHTML = `<div class="read"><h3>${ko}</h3><small>${en}, ${rev ? '역방향' : '정방향'}</small>${interpret(id, rev, position, topic).map(s => `<p>${s}</p>`).join('')}</div>`;
     if (++opened === count) finish();
   });
   return slot;
@@ -346,7 +446,8 @@ function finish() {
   $('closing').hidden = false;
 }
 
-document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', () => startDraw(Number(b.dataset.count))));
+document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', () => { count = Number(b.dataset.count); show('topic'); }));
+document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => startDraw(b.dataset.topic)));
 $('again').addEventListener('click', () => show('intro'));
 </script>
 </body>
