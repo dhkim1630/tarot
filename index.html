@@ -25,7 +25,7 @@
   body[data-phase=reading] .bg { opacity:.35; }
   .stage { z-index:-1; }
   .curtain {
-    background:url(images/background-effect.webp) center/100% 100% no-repeat;
+    background:url(images/background-effect.webp) center/cover no-repeat;
     transform-origin:50% 35%; transition:transform 1.4s cubic-bezier(.2,.7,.2,1);
   }
   body:not([data-phase=intro]) .curtain { transform:scale(1.18); }
@@ -129,12 +129,22 @@
   /* PC: 속커튼이 닫혀 있다가 양옆으로 걷힌다 (기본 상태 = 걷힌 모양) */
   @media (min-width:1001px) {
     .stage::before, .stage::after {
-      content:""; position:absolute; z-index:-1; top:0; bottom:0; width:50.2%; transform:scaleX(.16);
+      content:""; position:absolute; z-index:-1; top:0; bottom:0; width:50.2%; transform:scaleX(0);
       background:#2f2350 url(images/background-curtain.jpg) 100% 0/100% 100%;
     }
     .stage::before { left:0; transform-origin:0 0; }
-    .stage::after { left:100%; transform-origin:0 0; transform:scaleX(-.16); }
-    /* opening은 첫 접속 때만 붙어 있다 */
+    .stage::after { left:100%; transform-origin:0 0; transform:scaleX(0); }
+    /* closed: 영상을 기다리는 동안, playing: 재생 중, revealed: 끝나기 직전 제목이 나타남 */
+    main { transition:opacity .8s; }
+    .closed main, .playing main { visibility:hidden; opacity:0; }
+    .closed .stage::before { transform:scaleX(1); }
+    .closed .stage::after { transform:scaleX(-1); }
+    #intro-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .5s; }
+    .playing #intro-video, .revealed #intro-video { opacity:1; }
+    #skip { position:fixed; right:32px; bottom:28px; padding:8px 20px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; visibility:hidden; }
+    .playing #skip { visibility:visible; }
+    #skip:hover { background:var(--gold); color:#2c2038; }
+    /* opening: 영상을 쓸 수 없을 때의 커튼 효과 */
     .opening .stage::before { animation:open-left 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
     .opening .stage::after { animation:open-right 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
     .opening main { animation:appear 1s 2.1s backwards; }
@@ -143,6 +153,7 @@
   @keyframes open-right { from { transform:scaleX(-1); } }
   @keyframes appear { from { opacity:0; } }
   @media (max-width:1000px) {
+    #intro-video, #skip { display:none; }
     .bg { background-size:auto 165%; }
     .stage { position:absolute; }
     .curtain { inset:0 auto auto 50%; width:max(100%,480px); aspect-ratio:1344/756; translate:-50% 0; transform-origin:50% 0; }
@@ -185,9 +196,15 @@
   }
 </style>
 </head>
-<body data-phase="intro" class="opening">
+<body data-phase="intro" class="closed">
 <div class="bg"></div>
-<div class="stage"><div class="curtain"></div></div>
+<div class="stage">
+  <div class="curtain"></div>
+  <video id="intro-video" muted playsinline preload="auto" aria-hidden="true">
+    <source src="images/open.mp4" type="video/mp4" media="(min-width:1001px) and (prefers-reduced-motion:no-preference)">
+  </video>
+</div>
+<button id="skip">건너뛰기</button>
 <main>
   <section id="intro">
     <header>
@@ -449,6 +466,55 @@ function finish() {
 document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', () => { count = Number(b.dataset.count); show('topic'); }));
 document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => startDraw(b.dataset.topic)));
 $('again').addEventListener('click', () => show('intro'));
+
+// PC 첫 화면: 영상이 준비되면 재생하고, 안 되면 기존 커튼 효과로 대신한다
+(() => {
+  const body = document.body, video = $('intro-video'), skip = $('skip');
+  const setState = name => {
+    body.classList.remove('closed', 'playing', 'revealed');
+    if (name) body.classList.add(name);
+  };
+  let started = false, done = false;
+  const cleanUp = () => { video.pause(); video.remove(); skip.remove(); };
+  const finish = () => {
+    if (done) return;
+    done = true;
+    setState('');
+    setTimeout(cleanUp, 700);
+  };
+  const fallback = () => {
+    if (started || done) return;
+    done = true;
+    setState('');
+    body.classList.add('opening');
+    cleanUp();
+  };
+  const start = () => {
+    if (started || done) return;
+    video.play().then(() => {
+      if (done) return;
+      started = true;
+      setState('playing');
+      setTimeout(finish, 9000); // 재생이 멈춰 버린 경우 대비
+    }).catch(fallback);
+  };
+  if (!matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)').matches) {
+    done = true;
+    setState('');
+    cleanUp();
+    return;
+  }
+  video.addEventListener('timeupdate', () => {
+    if (started && !done && video.currentTime > 4.2) setState('revealed');
+  });
+  video.addEventListener('ended', finish);
+  video.addEventListener('error', fallback, true);
+  skip.addEventListener('click', finish);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && started) finish(); });
+  document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', finish));
+  if (video.readyState >= 3) start(); else video.addEventListener('canplay', start, { once: true });
+  setTimeout(fallback, 5000);
+})();
 </script>
 </body>
 </html>
