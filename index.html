@@ -126,6 +126,18 @@
   .again:hover { background:var(--gold); color:#2c2038; }
   .fine { margin-top:18px; font-size:.875rem; color:var(--dim); }
 
+  /* 여는 영상 (PC와 휴대폰). closed: 기다리는 동안, playing: 재생 중, revealed: 끝나기 직전 제목이 나타남 */
+  #intro-video, #skip { display:none; }
+  @media (min-width:1001px), (max-width:560px) {
+    main { transition:opacity .8s; }
+    .closed main, .playing main { visibility:hidden; opacity:0; }
+    #intro-video { display:block; position:absolute; opacity:0; }
+    .playing #intro-video { opacity:1; }
+    #skip { display:block; position:fixed; right:32px; bottom:28px; padding:8px 20px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; visibility:hidden; }
+    .playing #skip { visibility:visible; }
+    #skip:hover { background:var(--gold); color:#2c2038; }
+  }
+
   /* PC: 속커튼이 닫혀 있다가 양옆으로 걷힌다 (기본 상태 = 걷힌 모양) */
   @media (min-width:1001px) {
     .stage::before, .stage::after {
@@ -134,16 +146,10 @@
     }
     .stage::before { left:0; transform-origin:0 0; }
     .stage::after { left:100%; transform-origin:0 0; transform:scaleX(0); }
-    /* closed: 영상을 기다리는 동안, playing: 재생 중, revealed: 끝나기 직전 제목이 나타남 */
-    main { transition:opacity .8s; }
-    .closed main, .playing main { visibility:hidden; opacity:0; }
     .closed .stage::before { transform:scaleX(1); }
     .closed .stage::after { transform:scaleX(-1); }
-    #intro-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .5s; }
-    .playing #intro-video, .revealed #intro-video { opacity:1; }
-    #skip { position:fixed; right:32px; bottom:28px; padding:8px 20px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; visibility:hidden; }
-    .playing #skip { visibility:visible; }
-    #skip:hover { background:var(--gold); color:#2c2038; }
+    #intro-video { inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .5s; }
+    .revealed #intro-video { opacity:1; }
     /* opening: 영상을 쓸 수 없을 때의 커튼 효과 */
     .opening .stage::before { animation:open-left 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
     .opening .stage::after { animation:open-right 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
@@ -153,7 +159,6 @@
   @keyframes open-right { from { transform:scaleX(-1); } }
   @keyframes appear { from { opacity:0; } }
   @media (max-width:1000px) {
-    #intro-video, #skip { display:none; }
     .bg { background-size:auto 165%; }
     .stage { position:absolute; }
     .curtain { inset:0 auto auto 50%; width:max(100%,480px); aspect-ratio:1344/756; translate:-50% 0; transform-origin:50% 0; }
@@ -170,6 +175,10 @@
     .curtain::after { right:0; background-position:100% 0; }
     body:not([data-phase=intro]) .curtain::before { transform:translate(-26%,-15.5%); }
     body:not([data-phase=intro]) .curtain::after { transform:translate(26%,-15.5%); }
+    /* 영상 속 커튼이 앱 커튼과 겹치도록 같은 크기와 위치에 둔다. 배경 그림은 영상의 첫 장면 */
+    #intro-video { top:0; left:50%; width:135vw; aspect-ratio:9/16; translate:-50% 0; background:url(images/open-mobile.jpg) 0 0/100% 100%; transition:opacity 1s; }
+    .closed #intro-video { opacity:1; }
+    #skip { right:20px; bottom:24px; }
     main { padding-top:39vw; }
     #intro > header { max-width:168px; min-height:0; }
     #intro > header p { font-size:.9375rem; line-height:1.6; text-wrap:balance; }
@@ -202,6 +211,7 @@
   <div class="curtain"></div>
   <video id="intro-video" muted playsinline preload="auto" aria-hidden="true">
     <source src="images/open.mp4" type="video/mp4" media="(min-width:1001px) and (prefers-reduced-motion:no-preference)">
+    <source src="images/open-mobile.mp4" type="video/mp4" media="(max-width:560px) and (prefers-reduced-motion:no-preference)">
   </video>
 </div>
 <button id="skip">건너뛰기</button>
@@ -467,23 +477,26 @@ document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', ()
 document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => startDraw(b.dataset.topic)));
 $('again').addEventListener('click', () => show('intro'));
 
-// PC 첫 화면: 영상이 준비되면 재생하고, 안 되면 기존 커튼 효과로 대신한다
+// 첫 화면(PC, 휴대폰): 영상이 준비되면 재생하고, 안 되면 기존 커튼 효과로 대신한다
 (() => {
   const body = document.body, video = $('intro-video'), skip = $('skip');
   const setState = name => {
     body.classList.remove('closed', 'playing', 'revealed');
     if (name) body.classList.add(name);
   };
+  const mobile = matchMedia('(max-width:560px)').matches;
+  const revealAt = mobile ? 4 : 4.2; // 커튼이 다 열린 시점(초)
   let started = false, done = false;
   const cleanUp = () => { video.pause(); video.remove(); skip.remove(); };
   const finish = () => {
     if (done) return;
     done = true;
     setState('');
-    setTimeout(cleanUp, 700);
+    setTimeout(cleanUp, 1000);
   };
   const fallback = () => {
     if (started || done) return;
+    if (mobile) return finish(); // 첫 장면이 서서히 사라지며 열린 커튼이 보인다
     done = true;
     setState('');
     body.classList.add('opening');
@@ -498,21 +511,21 @@ $('again').addEventListener('click', () => show('intro'));
       setTimeout(finish, 9000); // 재생이 멈춰 버린 경우 대비
     }).catch(fallback);
   };
-  if (!matchMedia('(min-width:1001px) and (prefers-reduced-motion:no-preference)').matches) {
+  if (!matchMedia('(prefers-reduced-motion:no-preference)').matches || !(mobile || matchMedia('(min-width:1001px)').matches)) {
     done = true;
     setState('');
     cleanUp();
     return;
   }
   video.addEventListener('timeupdate', () => {
-    if (started && !done && video.currentTime > 4.2) setState('revealed');
+    if (started && !done && video.currentTime > revealAt) setState('revealed');
   });
   video.addEventListener('ended', finish);
   video.addEventListener('error', fallback, true);
   skip.addEventListener('click', finish);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && started) finish(); });
   document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', finish));
-  if (video.readyState >= 3) start(); else video.addEventListener('canplay', start, { once: true });
+  start(); // 휴대폰은 재생을 요청해야 영상을 받기 시작하기도 한다
   setTimeout(fallback, 5000);
 })();
 </script>
