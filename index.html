@@ -22,13 +22,13 @@
   .bg, .stage { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
   .curtain { position:absolute; inset:0; }
   .bg { z-index:-2; background:url(images/background.webp) center/cover; transition:opacity 1s; }
-  body[data-phase=reading] .bg { opacity:.35; }
+  body.long .bg { opacity:.35; }
   .stage { z-index:-1; }
   .curtain {
     background:url(images/background-effect.webp) center/cover no-repeat;
     transform-origin:50% 35%; transition:transform 1.4s cubic-bezier(.2,.7,.2,1);
   }
-  body:not([data-phase=intro]) .curtain { transform:scale(1.18); }
+  body:not([data-phase=home]) .curtain { transform:scale(1.18); }
 
   main { width:min(760px,62vw); margin:0 auto; padding:25vh 0 64px; text-align:center; }
   h1 { font-size:2.75rem; line-height:1.2; margin:0 0 12px; font-weight:700; }
@@ -40,7 +40,56 @@
   button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
   button:focus-visible { outline:2px solid var(--gold); outline-offset:4px; border-radius:8px; }
 
-  /* 시작 화면 */
+  /* 첫 화면: 운세 고르기 */
+  .picks { display:flex; justify-content:center; gap:28px; margin-top:24px; --w:min(190px,15vw,25vh); }
+  .picks .card { width:var(--w); margin:0; cursor:pointer; }
+  .picks .card:hover .inner { transform:translateY(-6px) rotateY(180deg); }
+  .picks .art { display:grid; place-content:center; font-size:18cqw; font-weight:700; line-height:1.3; color:#2c2038; }
+  .picks .plate { font-size:11cqw; }
+  .art.saju { background-image:url(images/menu/saju.webp); }
+  .art.mbti { background-image:url(images/menu/mbti.webp); }
+  .picks .art.tarot { background-image:url(images/menu/tarot.webp); color:var(--ivory); }
+  .picks .done .plate { background:var(--gold); }
+  .waiting { visibility:hidden; }
+  .dealing { pointer-events:none; }
+  .dealing .card { animation:arrive .7s calc(var(--i)*.16s) backwards; }
+  .dealing .inner { animation:turn .9s calc(1.1s + var(--i)*.28s) cubic-bezier(.3,.7,.2,1) backwards; }
+  @keyframes arrive { from { opacity:0; transform:translateY(40px); } }
+  @keyframes turn { from { transform:rotateY(0); } }
+  #toTotal { margin-top:22px; background:var(--gold); color:#2c2038; font-weight:700; animation:rise .6s backwards; }
+  #toTotal:hover { background:var(--ivory); }
+  .nav { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+
+  /* 사주 */
+  .form { display:grid; gap:16px; max-width:440px; margin:24px auto 0; padding:20px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43cc; text-align:left; }
+  .form fieldset { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:8px; margin:0; padding:0; border:0; }
+  .form legend, .form label { padding:0; margin-bottom:6px; }
+  .form label { display:grid; gap:6px; margin:0; }
+  .form select { width:100%; min-width:0; padding:10px; font:inherit; font-size:1rem; color:var(--ivory); background:#211d43; border:1px solid #d3ae6d99; border-radius:8px; }
+  .form select:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .form .again, .form .fine { margin:0; }
+  .error { color:var(--lotus); }
+  .pillars { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:420px; margin:24px auto 0; }
+  .pillars div { display:grid; gap:6px; }
+  .pillars small { font-size:.875rem; color:var(--dim); }
+  .pillars span { display:grid; align-content:center; min-height:80px; border-radius:8px; background:var(--c,#cdbfb8); color:#2c2038; font-size:.875rem; line-height:1.4; }
+  .pillars b { font-size:1.75rem; line-height:1.2; }
+  .five { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; margin-top:14px; }
+  .five span::before { content:""; display:inline-block; width:.7em; height:.7em; margin-right:.4em; border-radius:50%; background:var(--c); }
+  .f0 { --c:#a9c4a0; } .f1 { --c:#eda594; } .f2 { --c:#dcc08a; } .f3 { --c:#e9e4da; } .f4 { --c:#9fb2d6; }
+
+  /* MBTI */
+  .answers { display:grid; gap:12px; max-width:440px; margin:24px auto 0; }
+  .answers button { padding:18px 20px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; font-size:1.0625rem; }
+  @media (hover:hover) { .answers button:hover { background:var(--gold); color:#2c2038; } }
+  #quizTitle { min-height:2.8em; display:grid; place-content:center; }
+  #quizBack { margin-top:14px; color:var(--gold); }
+  .known { max-width:440px; margin:14px auto 0; }
+  .types { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+  .types button { padding:8px 0; border:1px solid #d3ae6d77; border-radius:8px; background:#211d43cc; }
+  .types button:hover { background:var(--gold); color:#2c2038; }
+
+  /* 타로 시작 화면 */
   .spreads { display:flex; justify-content:center; gap:72px; margin-top:28px; --w:140px; }
   .spread { display:grid; justify-items:center; gap:14px; }
   .spread .pile { display:flex; align-items:center; }
@@ -175,7 +224,7 @@
   }
   /* 결과가 길어 스크롤되므로 커튼도 함께 올라가 글자와 겹치지 않게 한다 */
   @media (min-width:1001px) {
-    body[data-phase=reading] .stage { position:absolute; inset:0 0 auto; height:100vh; mask-image:linear-gradient(#000 75%,transparent); }
+    body.long .stage { position:absolute; inset:0 0 auto; height:100vh; mask-image:linear-gradient(#000 75%,transparent); }
   }
   @keyframes open-left { from { transform:scaleX(1); } }
   @keyframes open-right { from { transform:scaleX(-1); } }
@@ -184,10 +233,11 @@
     .bg { background-size:auto 165%; }
     .stage { position:absolute; }
     .curtain { inset:0 auto auto 50%; width:max(100%,480px); aspect-ratio:1344/756; translate:-50% 0; transform-origin:50% 0; }
-    body:not([data-phase=intro]) .curtain { transform:none; }
+    body:not([data-phase=home]) .curtain { transform:none; }
     main { width:min(600px,100% - 32px); padding-top:max(86px,16vw); }
     main > section > header { max-width:56%; min-height:max(150px,28vw); margin:0 auto; }
     .fan { --w:min(118px,16vw); }
+    .picks { --w:min(190px,24vw); }
   }
   @media (max-width:560px) {
     /* 세로 커튼: 좌우 반쪽으로 나눠 시작하면 열린다 */
@@ -195,24 +245,25 @@
     .curtain::before, .curtain::after { content:""; position:absolute; top:0; width:50%; height:100%; background:url(images/background-effect-mobile.webp) 0 0/200% 100% no-repeat; transition:transform 1.4s cubic-bezier(.3,.7,.2,1); }
     .curtain::before { left:0; }
     .curtain::after { right:0; background-position:100% 0; }
-    body:not([data-phase=intro]) .curtain::before { transform:translate(-26%,-15.5%); }
-    body:not([data-phase=intro]) .curtain::after { transform:translate(26%,-15.5%); }
+    body:not([data-phase=home]) .curtain::before { transform:translate(-26%,-15.5%); }
+    body:not([data-phase=home]) .curtain::after { transform:translate(26%,-15.5%); }
     /* 영상 속 커튼이 앱 커튼과 겹치도록 같은 크기와 위치에 둔다. 배경 그림은 영상의 첫 장면 */
     #intro-video { top:0; left:50%; width:135vw; aspect-ratio:9/16; translate:-50% 0; background:url(images/open-mobile.jpg) 0 0/100% 100%; transition:opacity 1s; }
     .closed #intro-video { opacity:1; }
     #skip { right:20px; bottom:24px; }
     main { padding-top:39vw; }
-    #intro > header { max-width:168px; min-height:0; }
-    #intro > header p { font-size:.9375rem; line-height:1.6; text-wrap:balance; }
+    #home > header { max-width:168px; min-height:0; }
+    #home > header p { font-size:.9375rem; line-height:1.6; text-wrap:balance; }
     h1 { font-size:1.75rem; margin-bottom:8px; }
     h2 { font-size:1.25rem; }
     main > section > header { max-width:210px; }
+    .picks { flex-wrap:wrap; gap:14px; margin-top:18px; --w:min(38vw,19vh); }
     .spreads { flex-direction:column; align-items:center; gap:18px; margin-top:20px; --w:clamp(92px,14.5vh,150px); }
     .spread { gap:10px; }
     .topics { grid-template-columns:repeat(2,1fr); gap:16px; margin:16px auto 0; width:min(100%,38vh,340px); }
     .fan { margin-top:8px; --w:min(116px,30vw); --n:8; }
     .row + .row { margin-top:-14px; }
-    body:not([data-phase=intro]) main { padding-top:56px; }
+    body:not([data-phase=home]) main { padding-top:56px; }
     #topic > header { min-height:92px; }
     .moods { margin-top:0; }
     .moods span { padding:4px 12px; font-size:.875rem; }
@@ -230,7 +281,7 @@
   }
 </style>
 </head>
-<body data-phase="intro" class="closed">
+<body data-phase="home" class="closed">
 <div class="bg"></div>
 <div class="stage">
   <div class="curtain"></div>
@@ -241,9 +292,83 @@
 </div>
 <button id="skip">건너뛰기</button>
 <main>
-  <section id="intro">
+  <section id="home">
     <header>
       <h1 tabindex="-1">달빛 타로</h1>
+      <p id="homeHint"></p>
+    </header>
+    <div class="picks waiting" id="picks">
+      <button class="card open pick" data-go="saju" style="--i:0"><span class="inner">
+        <span class="face back"></span>
+        <span class="face front"><span class="art saju"><span>사주<br>풀이</span></span><span class="plate"></span></span>
+      </span></button>
+      <button class="card open pick" data-go="mbti" style="--i:1"><span class="inner">
+        <span class="face back"></span>
+        <span class="face front"><span class="art mbti"><span>MBTI</span></span><span class="plate"></span></span>
+      </span></button>
+      <button class="card open pick" data-go="tarot" style="--i:2"><span class="inner">
+        <span class="face back"></span>
+        <span class="face front"><span class="art tarot"><span>Tarot</span></span><span class="plate"></span></span>
+      </span></button>
+    </div>
+    <button class="again" id="toTotal" hidden>종합 풀이 보기</button>
+  </section>
+
+  <section id="saju" hidden>
+    <header>
+      <h2 tabindex="-1">언제 태어나셨나요?</h2>
+    </header>
+    <form class="form" id="sajuForm">
+      <fieldset>
+        <legend>생년월일 (양력)</legend>
+        <select id="birthY" aria-label="태어난 해"></select>
+        <select id="birthM" aria-label="태어난 달"></select>
+        <select id="birthD" aria-label="태어난 날"></select>
+      </fieldset>
+      <label>태어난 시간<select id="birthH"></select></label>
+      <p class="error" id="sajuError" role="alert" hidden></p>
+      <button class="again">사주 풀이 보기</button>
+      <p class="fine">생일은 이 브라우저 안에서만 쓰고, 탭을 닫으면 지워집니다.</p>
+    </form>
+  </section>
+
+  <section id="sajuResult" hidden>
+    <header>
+      <h2 tabindex="-1" id="sajuTitle"></h2>
+      <p class="dim" id="sajuBirth"></p>
+    </header>
+    <div id="sajuBody"></div>
+  </section>
+
+  <section id="mbti" hidden>
+    <header>
+      <p class="dim" id="quizCount"></p>
+      <h2 tabindex="-1" id="quizTitle"></h2>
+    </header>
+    <div class="answers"><button id="quizA"></button><button id="quizB"></button></div>
+    <button id="quizBack">이전 질문</button>
+    <details class="more known"><summary>이미 내 유형을 알고 있어요</summary><div class="types" id="types"></div></details>
+  </section>
+
+  <section id="mbtiResult" hidden>
+    <header>
+      <h2 tabindex="-1" id="mbtiTitle"></h2>
+      <p class="dim" id="mbtiName"></p>
+    </header>
+    <div id="mbtiBody"></div>
+  </section>
+
+  <section id="total" hidden>
+    <header>
+      <h2 tabindex="-1">종합 풀이</h2>
+      <p class="dim" id="totalLine"></p>
+    </header>
+    <div id="totalBody"></div>
+  </section>
+
+  <section id="intro" hidden>
+    <header>
+      <h2 tabindex="-1">카드를 어떻게 펼칠까요?</h2>
       <p>마음에 둔 질문을 하나 떠올린 뒤, 카드를 펼치세요.</p>
     </header>
     <div class="spreads">
@@ -287,10 +412,14 @@
     <div class="cards" id="cards"></div>
     <div class="closing" id="closing" hidden>
       <div id="summary"></div>
-      <button class="again" id="again">다시 뽑기</button>
       <p class="fine">타로는 재미로 즐겨 주세요. 중요한 결정은 직접 판단하시는 것이 좋습니다.</p>
     </div>
   </section>
+
+  <div class="nav" id="nav" hidden>
+    <button class="again" id="again"></button>
+    <button class="again" id="toHome">첫 화면으로</button>
+  </div>
 </main>
 
 <script>
@@ -573,10 +702,127 @@ function weave(cards) {
     ['지금 지나는 단계', [stage]]
   ];
 }
+
+// ───────── 사주 ─────────
+// 오행 순서: 나무 0, 불 1, 흙 2, 쇠 3, 물 4 (다음 칸을 낳고, 두 칸 뒤를 다스린다)
+const FIVE = [
+  { name:'나무', hanja:'木', much:'새로 시작하고 뻗어 나가려는 힘이 넉넉합니다. 벌여 놓은 일을 가지치기하면 더 크게 자랍니다.', little:'새로 시작하는 힘을 조금 보태면 좋습니다.', act:'아침에 짧게 걸으며 새로 해 보고 싶은 일을 하나 떠올려 보세요.' },
+  { name:'불', hanja:'火', much:'표현하고 드러내는 힘이 넉넉합니다. 뜨거워진 마음을 식힐 틈을 함께 챙겨 주세요.', little:'마음을 겉으로 드러내는 힘을 조금 보태면 좋습니다.', act:'고마웠던 일을 하나 골라 그 사람에게 말로 전해 보세요.' },
+  { name:'흙', hanja:'土', much:'중심을 잡고 품어 주는 힘이 넉넉합니다. 너무 오래 붙들고 있는 것은 없는지 살펴보세요.', little:'하루를 단단하게 받쳐 줄 바탕을 조금 보태면 좋습니다.', act:'같은 시간에 밥을 먹고 자는 날을 사흘만 이어 보세요.' },
+  { name:'쇠', hanja:'金', much:'가려내고 매듭짓는 힘이 넉넉합니다. 나와 남을 재는 잣대를 조금 느슨하게 해도 괜찮습니다.', little:'맺고 끊는 힘을 조금 보태면 좋습니다.', act:'서랍 한 칸이나 미뤄 둔 일 하나를 오늘 정리해 보세요.' },
+  { name:'물', hanja:'水', much:'깊이 생각하고 스며드는 힘이 넉넉합니다. 생각이 고이기 전에 작은 행동으로 흘려보내 주세요.', little:'쉬면서 깊이 생각하는 시간을 조금 보태면 좋습니다.', act:'자기 전 20분은 화면을 끄고 조용히 쉬어 보세요.' }
+];
+// 천간: [한글, 한자, 닮은 것, 타고난 모습, 빛나는 점, 살필 점]
+const STEMS = [
+  ['갑','甲','큰 나무','곧게 위로 자라는 나무처럼 목표를 세우고 앞장서는 편입니다.','한번 마음먹으면 꾸준히 밀고 나가 주변에 든든한 그늘이 되어 줍니다.','굽히는 것을 지는 것으로 여기기 쉽습니다. 바람이 셀 때는 조금 휘어도 괜찮습니다.'],
+  ['을','乙','꽃과 덩굴','덩굴이 길을 찾아 뻗듯 상황에 맞춰 부드럽게 나아가는 편입니다.','사람의 마음을 잘 읽고, 어려운 자리에서도 살아날 길을 찾아냅니다.','맞춰 주다 보면 내 뜻이 흐려질 수 있습니다. 원하는 것을 먼저 말해 보세요.'],
+  ['병','丙','한낮의 태양','태양처럼 밝고 솔직해서 있는 자리를 환하게 만드는 편입니다.','열정과 표현력으로 사람을 모으고 분위기를 살립니다.','금방 타올랐다가 지칠 수 있습니다. 중요한 일에 쓸 힘은 따로 남겨 두세요.'],
+  ['정','丁','따뜻한 등불','등불처럼 가까운 곳을 섬세하게 비추는 편입니다.','작은 변화를 알아채고, 한 가지에 깊이 정성을 들입니다.','속으로 서운함을 쌓아 두기 쉽습니다. 작을 때 가볍게 꺼내 보세요.'],
+  ['무','戊','큰 산','산처럼 묵직하고 쉽게 흔들리지 않는 편입니다.','믿음직해서 사람들이 기대고, 큰일 앞에서도 중심을 지킵니다.','움직이기까지 오래 걸릴 수 있습니다. 작은 것부터 먼저 바꿔 보세요.'],
+  ['기','己','기름진 밭','밭이 씨앗을 품듯 사람과 일을 차근차근 길러 내는 편입니다.','현실 감각이 좋고, 맡은 일을 알뜰하게 가꿉니다.','남의 걱정까지 떠안기 쉽습니다. 내 몫과 남의 몫을 나눠 보세요.'],
+  ['경','庚','단단한 무쇠','무쇠처럼 굳세고 옳다고 믿는 것을 지키는 편입니다.','결단이 빠르고 의리가 있어 어려운 순간에 힘이 됩니다.','곧은 말이 날카롭게 들릴 수 있습니다. 결론보다 마음을 먼저 건네 보세요.'],
+  ['신','辛','빛나는 보석','잘 다듬은 보석처럼 섬세하고 기준이 뚜렷한 편입니다.','남들이 지나치는 차이를 알아보고 완성도를 높입니다.','스스로에게 엄격해 쉽게 지칠 수 있습니다. 충분히 좋은 정도에서 멈춰도 됩니다.'],
+  ['임','壬','넓은 바다','바다처럼 품이 넓고 생각이 자유롭게 흐르는 편입니다.','큰 그림을 보고, 낯선 환경에도 금세 섞여 듭니다.','관심이 넓어 마무리가 흩어질 수 있습니다. 하나만 끝까지 가 보세요.'],
+  ['계','癸','맑은 이슬비','이슬비처럼 조용히 스며들어 주변을 적시는 편입니다.','직감과 공감이 깊고, 보이지 않는 흐름을 잘 느낍니다.','생각이 많아 마음이 무거워질 수 있습니다. 떠오른 것을 글로 덜어 내 보세요.']
+];
+// 지지: [한글, 한자, 오행]
+const BRANCHES = [['자','子',4],['축','丑',2],['인','寅',0],['묘','卯',0],['진','辰',2],['사','巳',1],['오','午',1],['미','未',2],['신','申',3],['유','酉',3],['술','戌',2],['해','亥',4]];
+// 올해의 기운이 나에게 갖는 뜻: 같은 기운, 내가 낳는, 내가 다스리는, 나를 다스리는, 나를 낳는 기운
+const YEAR_LUCK = [
+  ['나와 같은 기운이 드는 해','내 뜻이 또렷해지고 함께할 사람이 늘어나기 쉽습니다. 혼자 이기려 하기보다 몫을 나누면 관계도 일도 오래갑니다.'],
+  ['내 재능이 밖으로 나가는 해','표현하고 만들고 보여 주는 일에 힘이 실립니다. 할 말이 많아지는 만큼, 중요한 말은 한 번 더 고르고 건네세요.'],
+  ['손에 잡히는 결과를 다루는 해','일의 성과와 돈의 흐름에 눈이 가기 쉽습니다. 욕심을 넓히기보다 감당할 만큼을 정하면 알차게 거둡니다.'],
+  ['책임과 자리가 주어지는 해','맡는 일이 늘고 평가받을 자리가 생기기 쉽습니다. 모두 떠안지 말고 꼭 지킬 것부터 정하면 신뢰가 쌓입니다.'],
+  ['배우고 채우는 해','도와주는 사람이나 배울 기회를 만나기 쉽습니다. 서두르지 말고 받아들이는 시간을 가지면 다음 걸음이 가벼워집니다.']
+];
+const HOURS = [['','모름'],['0','자시 (00:00~01:29)'],['1','축시 (01:30~03:29)'],['2','인시 (03:30~05:29)'],['3','묘시 (05:30~07:29)'],['4','진시 (07:30~09:29)'],['5','사시 (09:30~11:29)'],['6','오시 (11:30~13:29)'],['7','미시 (13:30~15:29)'],['8','신시 (15:30~17:29)'],['9','유시 (17:30~19:29)'],['10','술시 (19:30~21:29)'],['11','해시 (21:30~23:29)'],['12','밤 자시 (23:30~23:59)']];
+
+const mod = (n, m) => ((n % m) + m) % m;
+const pillar = n => ({ s: mod(n, 10), b: mod(n, 12) });
+
+// 양력 생일로 네 기둥을 세운다. 해와 달은 절기(태양의 위치)로 나누고, hour가 null이면 시주 없이 정오로 셈한다.
+function fourPillars(y, m, d, hour) {
+  const days = Date.UTC(y, m - 1, d) / 864e5; // 1970-01-01부터 지난 날
+  const clock = hour === null ? 12 : hour === 12 ? 23.75 : hour === 0 ? .75 : hour * 2 + .5;
+  const n = days + (clock - 9) / 24 - 10957.5; // 2000-01-01 12:00(UT)부터 지난 날
+  const rad = Math.PI / 180, g = (357.528 + .9856003 * n) * rad;
+  const sun = mod(280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g), 360);
+  const year = pillar((m <= 2 && sun < 315 ? y - 1 : y) - 4); // 입춘(315도) 전이면 앞 해
+  const monthNo = Math.floor(mod(sun - 315, 360) / 30); // 0 = 인월
+  const month = { s: mod(year.s * 2 + 2 + monthNo, 10), b: mod(monthNo + 2, 12) };
+  const day = pillar(days + 17 + (hour === 12 ? 1 : 0)); // 밤 자시는 다음 날 일주로 본다
+  const time = hour === null ? null : { s: mod(day.s * 2 + hour % 12, 10), b: hour % 12 };
+  return { year, month, day, time };
+}
+
+// 네 기둥에서 풀이에 쓸 값을 뽑는다
+function readSaju({ y, m, d, hour }) {
+  const p = fourPillars(y, m, d, hour);
+  const tally = [0, 0, 0, 0, 0];
+  [p.year, p.month, p.day, p.time].forEach(c => { if (c) { tally[c.s >> 1]++; tally[BRANCHES[c.b][2]]++; } });
+  const me = p.day.s >> 1, max = Math.max(...tally), min = Math.min(...tally);
+  return { p, tally, me, stem: STEMS[p.day.s], strong: tally[me] === max ? me : tally.indexOf(max), weak: tally.indexOf(min) };
+}
+
+// ───────── MBTI ─────────
+// 축마다 세 문항이라 동점이 나오지 않는다. [질문, 앞 글자 답, 뒤 글자 답, 축]
+const QUESTIONS = [
+  ['쉬는 날, 힘이 다시 차오르는 쪽은?','사람들을 만나 이야기할 때','혼자 조용히 보낼 때','EI'],
+  ['처음 가는 곳에서 먼저 눈에 들어오는 것은?','보이는 물건과 분위기 하나하나','이곳에 얽힌 이야기나 떠오르는 상상','SN'],
+  ['친구가 고민을 털어놓으면?','무엇이 문제인지 함께 풀어 본다','얼마나 힘들었는지 먼저 들어 준다','TF'],
+  ['여행을 떠나기 전에는?','갈 곳과 시간을 미리 정해 둔다','큰 틀만 잡고 그때그때 정한다','JP'],
+  ['생각을 정리할 때는?','말하면서 정리되는 편이다','혼자 정리한 뒤에 말하는 편이다','EI'],
+  ['설명을 들을 때 더 편한 쪽은?','실제 예시와 순서를 차례로 듣기','전체 그림과 의미부터 듣기','SN'],
+  ['결정을 내릴 때 더 무겁게 보는 것은?','이치에 맞고 공정한가','사람들의 마음이 다치지 않는가','TF'],
+  ['해야 할 일이 있을 때는?','미리 끝내 두어야 마음이 놓인다','마감이 가까울수록 집중이 잘된다','JP'],
+  ['모르는 사람이 많은 자리에서는?','먼저 말을 거는 편이다','말을 걸어 오면 이야기하는 편이다','EI'],
+  ['더 끌리는 이야기는?','실제로 있었던 생생한 경험담','만약에 이렇다면 하고 뻗어 가는 상상','SN'],
+  ['더 듣기 좋은 칭찬은?','정말 정확하고 유능하다','정말 따뜻하고 고맙다','TF'],
+  ['갑자기 계획이 바뀌면?','새 계획을 다시 세워야 편하다','그 나름대로 재미있다','JP']
+];
+const LETTERS = {
+  E:['밖에서 힘을 얻는 편','사람을 만나고 움직일 때 기운이 살아납니다.'], I:['안에서 힘을 얻는 편','혼자 고요히 있을 때 기운이 채워집니다.'],
+  S:['눈앞의 사실을 보는 편','직접 보고 겪은 것을 믿고 차근차근 나아갑니다.'], N:['가능성을 보는 편','보이는 것 너머의 의미와 다음 장면을 그립니다.'],
+  T:['이치로 정하는 편','감정이 얽힌 일도 원칙과 이유로 풀어 갑니다.'], F:['마음으로 정하는 편','사람과 가치를 먼저 살피고 답을 고릅니다.'],
+  J:['정해 두면 편한 편','미리 계획하고 매듭지을 때 마음이 놓입니다.'], P:['열어 두면 편한 편','상황에 맞춰 바꿀 여지가 있을 때 힘이 납니다.']
+};
+// [별명, 모습, 빛나는 점, 살필 점, 작은 실천]
+const TYPES = {
+  ISTJ:['믿음직한 기록자','맡은 일을 끝까지 지키는 사람입니다.','말보다 행동으로 믿음을 쌓습니다.','예상 밖의 변화가 부담스러울 수 있습니다.','하루 한 시간은 계획 없이 비워 두세요.'],
+  ISFJ:['다정한 지킴이','조용히 주변을 챙기는 사람입니다.','남들이 잊은 작은 부분까지 기억합니다.','힘들다는 말을 미루다 지칠 수 있습니다.','부탁하고 싶던 일을 하나 말해 보세요.'],
+  INFJ:['고요한 길잡이','깊이 생각하고 뜻을 품는 사람입니다.','사람의 속마음과 앞날의 흐름을 함께 봅니다.','이상이 높아 현실에 실망하기 쉽습니다.','큰 뜻을 오늘 할 일 하나로 줄여 보세요.'],
+  INTJ:['멀리 보는 설계자','먼저 구조를 보고 길을 짜는 사람입니다.','복잡한 일을 단순한 계획으로 바꿉니다.','설명을 건너뛰어 차갑게 보일 수 있습니다.','결론을 말할 때 이유도 한 줄 덧붙여 보세요.'],
+  ISTP:['침착한 해결사','말없이 살피다 필요할 때 움직이는 사람입니다.','문제가 생기면 가장 빠른 길을 찾아냅니다.','마음을 표현하지 않아 오해받을 수 있습니다.','지금 기분을 한 단어로 가까운 사람에게 알려 보세요.'],
+  ISFP:['자유로운 예술가','자기만의 감각으로 오늘을 누리는 사람입니다.','있는 그대로를 받아들이는 따뜻함이 있습니다.','갈등을 피하려다 할 말을 놓칠 수 있습니다.','싫은 것 하나에 부드럽게 아니라고 해 보세요.'],
+  INFP:['마음속 시인','자신이 믿는 가치를 따라 걷는 사람입니다.','남의 마음에 깊이 공감하고 새로운 이야기를 그려 냅니다.','생각에 머물다 시작이 늦어질 수 있습니다.','완벽하지 않은 첫 줄을 오늘 써 보세요.'],
+  INTP:['호기심 많은 탐구자','왜 그런지 끝까지 묻는 사람입니다.','누구도 묻지 않던 질문에서 새 답을 찾습니다.','생각만 하다 끝내지 못할 수 있습니다.','떠오른 생각 하나를 누군가에게 보여 주세요.'],
+  ESTP:['거침없는 모험가','직접 부딪치며 배우는 사람입니다.','순간의 기회를 알아보고 재빨리 움직입니다.','지루함을 못 견뎌 서두를 수 있습니다.','결정하기 전에 하룻밤만 묵혀 보세요.'],
+  ESFP:['분위기를 밝히는 사람','함께 있는 순간을 즐겁게 만드는 사람입니다.','사람들을 편하게 하고 웃게 합니다.','어려운 이야기를 뒤로 미루기 쉽습니다.','미뤄 둔 일을 10분만 먼저 해 보세요.'],
+  ENFP:['반짝이는 발견가','사람과 가능성에 쉽게 설레는 사람입니다.','새로운 생각으로 주변에 활기를 불어넣습니다.','시작한 일이 많아 흩어질 수 있습니다.','벌여 둔 일 가운데 하나만 끝내 보세요.'],
+  ENTP:['재치 있는 도전자','당연한 것을 뒤집어 보는 사람입니다.','막힌 자리에서 뜻밖의 길을 냅니다.','토론이 다툼으로 들릴 수 있습니다.','반박하기 전에 상대의 말을 한 번 정리해 주세요.'],
+  ESTJ:['든든한 살림꾼','일을 정리하고 굴러가게 하는 사람입니다.','기준이 분명해 모두가 믿고 따릅니다.','내 방식만 옳게 느껴질 수 있습니다.','다른 사람의 방식을 한 번 그대로 따라 보세요.'],
+  ESFJ:['모두의 이웃','사람들을 이어 주고 살피는 사람입니다.','필요한 도움을 먼저 알아차립니다.','남의 반응에 마음이 흔들릴 수 있습니다.','칭찬받지 않아도 좋은 일을 나를 위해 해 보세요.'],
+  ENFJ:['따뜻한 이끎이','사람의 가능성을 믿고 북돋우는 사람입니다.','함께 가고 싶은 마음을 만들어 냅니다.','남을 돕느라 나를 잊을 수 있습니다.','오늘 저녁은 나만을 위해 비워 두세요.'],
+  ENTJ:['앞장서는 전략가','목표를 세우고 사람을 모으는 사람입니다.','큰일도 망설이지 않고 추진합니다.','속도를 따라오지 못하는 사람을 놓칠 수 있습니다.','함께하는 사람에게 요즘 어떤지 물어보세요.']
+};
+
+// ───────── 종합 풀이 ─────────
+// 세 풀이의 기운이 밖을 향하는지(1) 안을 향하는지(0). 순서는 사주, MBTI, 타로
+const BLEND = {
+  '111':'세 가지가 모두 밖을 향하고 있습니다. 타고난 기운도, 마음의 습관도, 지금의 흐름도 움직이라고 말합니다. 미뤄 둔 일을 꺼내기 좋은 때이니 쉴 자리만 미리 정해 두세요.',
+  '000':'세 가지가 모두 안을 향하고 있습니다. 지금은 넓히기보다 깊어지는 때입니다. 조용히 다진 것이 다음 걸음의 바탕이 되니 느리다고 걱정하지 않아도 됩니다.',
+  '110':'타고난 기운과 마음은 밖으로 나가려 하는데, 타로는 잠시 안을 보라고 합니다. 힘이 모자란 것이 아니라 때를 고르는 구간입니다. 움직이기 전에 한 번 더 살펴보세요.',
+  '001':'타고난 기운과 마음은 고요한 편인데, 타로는 밖으로 나가 보라고 합니다. 평소보다 반걸음만 더 내디뎌도 흐름이 달라질 수 있습니다.',
+  '101':'타고난 기운과 지금의 흐름은 밖을 향하는데, 마음은 혼자만의 시간을 찾습니다. 나아가되 쉬는 시간을 먼저 챙기면 오래갈 수 있습니다.',
+  '010':'마음은 사람들 속으로 향하는데, 타고난 기운과 지금의 흐름은 안을 가리킵니다. 만남을 조금 줄이고 정말 편한 사람과 깊이 이야기해 보세요.',
+  '100':'타고난 기운에는 뻗어 나가는 힘이 있지만, 마음과 지금의 흐름은 쉬어 가자고 합니다. 힘은 사라지지 않으니 지금은 모아 두어도 좋습니다.',
+  '011':'타고난 기운은 차분한데, 마음과 지금의 흐름은 밖을 향합니다. 신나게 움직이되 결정은 천천히 하면 타고난 깊이가 빛을 냅니다.'
+};
+
 const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
 
 const $ = id => document.getElementById(id);
-let count = 1, topic = 'all', deck = [], picked = [], opened = 0, locked = false;
+let count = 1, topic = 'all', deck = [], picked = [], opened = 0, locked = false, drawTimer;
 
 const random = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
@@ -589,9 +835,14 @@ function shuffle() {
 }
 
 function show(phase) {
+  clearTimeout(drawTimer);
   document.body.dataset.phase = phase;
+  document.body.classList.toggle('long', ['sajuResult', 'mbtiResult', 'reading', 'total'].includes(phase));
   document.body.classList.remove('opening');
-  ['intro', 'topic', 'draw', 'reading'].forEach(id => { $(id).hidden = id !== phase; });
+  PHASES.forEach(id => { $(id).hidden = id !== phase; });
+  $('nav').hidden = phase === 'home';
+  $('again').hidden = !AGAIN[phase] || phase === 'reading'; // 타로는 카드를 모두 뒤집은 뒤에 보인다
+  if (AGAIN[phase]) $('again').textContent = AGAIN[phase][0];
   window.scrollTo(0, 0);
   $(phase).querySelector('h1,h2').focus({ preventScroll: true });
 }
@@ -633,7 +884,7 @@ function pick(i, button) {
   updateCount();
   if (picked.length === count) {
     locked = true;
-    setTimeout(startReading, 700);
+    drawTimer = setTimeout(startReading, 700);
   }
 }
 
@@ -683,14 +934,174 @@ function finish() {
     [count === 1 ? '오늘 해 볼 작은 일' : '다가올 흐름을 위한 작은 일', [side(last)[2]]]
   ];
   $('readHint').textContent = '';
-  $('summary').innerHTML = `<p class="flow">${keys.join(' → ')}</p><div class="deep">${parts.map(([title, lines, cls]) =>
-    `<section><h3>${title}</h3>${lines.map(l => `<p${cls ? ` class="${cls}"` : ''}>${l}</p>`).join('')}</section>`).join('')}</div>`;
+  $('summary').innerHTML = `<p class="flow">${keys.join(' → ')}</p>${sections(parts)}`;
   $('closing').hidden = false;
+  $('again').hidden = false;
+  save('tarot', { topic, mood, cards });
 }
 
 document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', () => { count = Number(b.dataset.count); show('topic'); }));
 document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => startDraw(b.dataset.topic)));
-$('again').addEventListener('click', () => show('intro'));
+
+// ───────── 화면 이동과 완료한 운세 ─────────
+const PHASES = ['home', 'saju', 'sajuResult', 'mbti', 'mbtiResult', 'intro', 'topic', 'draw', 'reading', 'total'];
+const AGAIN = { sajuResult: ['사주 다시 보기', () => show('saju')], mbtiResult: ['MBTI 다시 하기', startQuiz], reading: ['타로 다시 뽑기', () => show('intro')] };
+const FORTUNES = { saju: [() => show('saju'), showSaju], mbti: [startQuiz, showMbti], tarot: [() => show('intro'), showTarot] };
+
+// 완료한 결과. 새로고침해도 남고 탭을 닫으면 지워진다
+let results = {};
+try { results = JSON.parse(sessionStorage.getItem('fortunes')) || {}; } catch {}
+function save(key, value) {
+  results[key] = value;
+  try { sessionStorage.setItem('fortunes', JSON.stringify(results)); } catch {}
+  renderHome();
+}
+
+function renderHome() {
+  const left = Object.keys(FORTUNES).filter(k => !results[k]).length;
+  document.querySelectorAll('.pick').forEach(b => {
+    const isDone = Boolean(results[b.dataset.go]);
+    b.classList.toggle('done', isDone);
+    b.querySelector('.plate').textContent = isDone ? '결과 보기' : '시작하기';
+  });
+  $('homeHint').textContent = left === 3 ? '마음이 가는 카드를 고르세요.' : left ? `${left === 2 ? '두 가지' : '한 가지'}를 더 보면 종합 풀이가 열립니다.` : '세 가지 풀이가 모두 모였습니다.';
+  $('toTotal').hidden = left > 0;
+}
+
+// 첫 화면의 카드 세 장: 뒷면으로 나타났다가 차례로 뒤집힌다
+function deal() {
+  const picks = $('picks');
+  if (!picks.classList.contains('waiting')) return;
+  picks.classList.replace('waiting', 'dealing');
+  setTimeout(() => picks.classList.remove('dealing'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 2700);
+}
+
+const sections = parts => `<div class="deep">${parts.map(([title, lines, cls]) =>
+  `<section><h3>${title}</h3>${lines.map(l => `<p${cls ? ` class="${cls}"` : ''}>${l}</p>`).join('')}</section>`).join('')}</div>`;
+
+// ───────── 사주 화면 ─────────
+const fill = (id, items) => { $(id).innerHTML = items.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
+const upTo = (n, unit) => [['', unit], ...Array.from({ length: n }, (_, i) => [i + 1, `${i + 1}${unit}`])];
+const thisYear = new Date().getFullYear();
+fill('birthY', [['', '년'], ...Array.from({ length: thisYear - 1919 }, (_, i) => [thisYear - i, `${thisYear - i}년`])]);
+fill('birthM', upTo(12, '월'));
+fill('birthD', upTo(31, '일'));
+fill('birthH', HOURS);
+
+$('sajuForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const [y, m, d] = ['birthY', 'birthM', 'birthD'].map(id => Number($(id).value));
+  const date = new Date(y, m - 1, d);
+  const error = !y || !m || !d ? '태어난 해와 달, 날을 모두 골라 주세요.'
+    : date.getDate() !== d ? `${y}년 ${m}월에는 ${d}일이 없습니다. 날짜를 다시 골라 주세요.`
+    : date > new Date() ? '아직 오지 않은 날짜입니다. 다시 골라 주세요.' : '';
+  $('sajuError').textContent = error;
+  $('sajuError').hidden = !error;
+  if (error) return;
+  const h = $('birthH').value;
+  save('saju', { y, m, d, hour: h === '' ? null : Number(h) });
+  showSaju();
+});
+
+function showSaju() {
+  const birth = results.saju, { p, tally, me, stem, strong, weak } = readSaju(birth);
+  const now = new Date().getFullYear(), yp = pillar(now - 4);
+  const luck = YEAR_LUCK[mod((yp.s >> 1) - me, 5)];
+  const cell = (ko, hanja, five) => `<span class="f${five}"><b>${hanja}</b>${ko}</span>`;
+  const column = ([label, c]) => `<div><small>${label}</small>${c ? cell(STEMS[c.s][0], STEMS[c.s][1], c.s >> 1) + cell(...BRANCHES[c.b]) : '<span>?</span><span>?</span>'}</div>`;
+  $('sajuTitle').textContent = `${josa(stem[2], '을', '를')} 닮은 사람`;
+  $('sajuBirth').textContent = `양력 ${birth.y}년 ${birth.m}월 ${birth.d}일${birth.hour === null ? '' : ', ' + HOURS[birth.hour + 1][1].split(' (')[0]}`;
+  $('sajuBody').innerHTML = `<div class="pillars">${[['태어난 시', p.time], ['태어난 날', p.day], ['태어난 달', p.month], ['태어난 해', p.year]].map(column).join('')}</div>
+    <p class="five">${FIVE.map((f, i) => `<span class="f${i}">${f.name} <b>${tally[i]}</b></span>`).join('')}</p>` + sections([
+    [`타고난 나: ${stem[0]}${'목화토금수'[me]}(${stem[1]}${FIVE[me].hanja}), ${stem[2]}`, [stem[3], `<b>빛나는 점.</b> ${stem[4]}`, `<b>살필 점.</b> ${stem[5]}`]],
+    ['다섯 기운의 균형', [`<b>가장 많은 기운, ${FIVE[strong].name}.</b> ${FIVE[strong].much}`,
+      `<b>${tally[weak] ? '가장 적은' : '보이지 않는'} 기운, ${FIVE[weak].name}.</b> ${FIVE[weak].little} ${FIVE[weak].act}`]],
+    [`${now}년 ${STEMS[yp.s][0]}${BRANCHES[yp.b][0]}년의 흐름`, [`<b>${luck[0]}.</b> ${luck[1]}`]]
+  ]) + `<p class="fine">${birth.hour === null ? '태어난 시를 빼고 여섯 글자로 풀이했습니다. ' : ''}사주를 간단히 줄인 풀이입니다. 재미로 즐겨 주세요.</p>`;
+  show('sajuResult');
+}
+
+// ───────── MBTI 화면 ─────────
+let answers = [];
+function startQuiz() { answers = []; renderQuestion(); show('mbti'); }
+function renderQuestion() {
+  const [q, a, b] = QUESTIONS[answers.length];
+  $('quizCount').textContent = `${answers.length + 1} / ${QUESTIONS.length}`;
+  $('quizTitle').textContent = q;
+  $('quizA').textContent = a;
+  $('quizB').textContent = b;
+  $('quizBack').style.visibility = answers.length ? 'visible' : 'hidden';
+}
+function answer(side) {
+  answers.push(QUESTIONS[answers.length][3][side]);
+  if (answers.length === QUESTIONS.length) {
+    return finishMbti(['EI', 'SN', 'TF', 'JP'].map(axis => answers.filter(l => l === axis[0]).length > 1 ? axis[0] : axis[1]).join(''));
+  }
+  renderQuestion();
+  $('quizTitle').focus({ preventScroll: true });
+}
+function finishMbti(type) { save('mbti', type); showMbti(); }
+$('quizA').addEventListener('click', () => answer(0));
+$('quizB').addEventListener('click', () => answer(1));
+$('quizBack').addEventListener('click', () => { answers.pop(); renderQuestion(); });
+$('types').replaceChildren(...Object.keys(TYPES).map(t => {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.addEventListener('click', () => finishMbti(t));
+  return b;
+}));
+
+function showMbti() {
+  const type = results.mbti, [name, look, shine, watch, act] = TYPES[type];
+  $('mbtiTitle').textContent = type;
+  $('mbtiName').textContent = name;
+  $('mbtiBody').innerHTML = sections([
+    ['이런 사람입니다', [look, `<b>빛나는 점.</b> ${shine}`, `<b>살필 점.</b> ${watch}`]],
+    ['네 글자 풀이', [...type].map(l => `<b>${l}, ${LETTERS[l][0]}.</b> ${LETTERS[l][1]}`)],
+    ['오늘 해 볼 작은 일', [act]]
+  ]) + '<p class="fine">열두 문항으로 가볍게 살펴본 결과이며 정식 MBTI 검사는 아닙니다.</p>';
+  show('mbtiResult');
+}
+
+// ───────── 타로 결과 다시 열기 ─────────
+function showTarot() {
+  const r = results.tarot;
+  count = r.cards.length; topic = r.topic; deck = r.cards; picked = r.cards.map((_, i) => i);
+  document.querySelector(`input[name=mood][value=${r.mood}]`).checked = true;
+  startReading();
+  $('cards').querySelectorAll('.card').forEach(c => c.click());
+}
+
+// ───────── 종합 풀이 화면 ─────────
+function showTotal() {
+  const { stem, me, weak, p } = readSaju(results.saju);
+  const type = results.mbti, mbti = TYPES[type];
+  const { cards, topic: about } = results.tarot;
+  const main = cards[cards.length === 1 ? 0 : 1], last = cards[cards.length - 1];
+  const word = c => CARDS[c.id][c.rev ? 4 : 2], side = c => LENS[c.id][c.rev ? 3 : 2];
+  // 사주는 나무와 불, 흙은 큰 산(양)을 밖으로 본다. 타로는 불과 공기를 밖으로 본다
+  const outward = [me < 2 || (me === 2 && p.day.s % 2 === 0), type[0] === 'E', ['불', '공기'].includes(LENS[main.id][0])];
+  const label = TOPICS[about].at ? `${TOPICS[about].label} 이야기에서 ` : '';
+  $('totalLine').textContent = `${stem[2]} · ${type} · ${CARDS[main.id][0]}`;
+  $('totalBody').innerHTML = sections([
+    ['세 가지가 함께 들려주는 말', [BLEND[outward.map(Number).join('')]]],
+    [`사주로 본 타고난 바탕, ${stem[2]}`, [stem[3], stem[4]]],
+    [`MBTI로 본 마음의 습관, ${mbti[0]}`, [mbti[1], mbti[2]]],
+    [`타로로 본 지금의 흐름, ${CARDS[main.id][0]}${main.rev ? ' 역방향' : ''}`, [
+      cards.length === 1 ? `${label}오늘의 열쇠는 ‘${word(main)}’입니다.` : `${label}흐름은 ‘${cards.map(word).join('’, ‘')}’ 순서로 이어집니다.`,
+      CARDS[main.id][main.rev ? 5 : 3]]],
+    ['함께 살필 점', [`타고난 기운에서는 이런 점을 살펴보세요. ${stem[5]}`, `마음의 습관에서는 ${mbti[3]}`]],
+    ['스스로에게 물어보기', [side(main)[1]], 'ask'],
+    ['이번 주에 해 볼 세 가지', [`<b>사주.</b> ${FIVE[weak].act}`, `<b>MBTI.</b> ${mbti[4]}`, `<b>타로.</b> ${side(last)[2]}`]]
+  ]) + '<p class="fine">세 가지 풀이를 엮은 이야기입니다. 재미로 즐겨 주세요.</p>';
+  show('total');
+}
+
+document.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => FORTUNES[b.dataset.go][results[b.dataset.go] ? 1 : 0]()));
+$('toTotal').addEventListener('click', showTotal);
+$('toHome').addEventListener('click', () => show('home'));
+$('again').addEventListener('click', () => AGAIN[document.body.dataset.phase][1]());
+renderHome();
 
 // 첫 화면(PC, 휴대폰): 영상이 준비되면 재생하고, 안 되면 기존 커튼 효과로 대신한다
 (() => {
@@ -707,6 +1118,7 @@ $('again').addEventListener('click', () => show('intro'));
     if (done) return;
     done = true;
     setState('');
+    deal();
     setTimeout(cleanUp, 1000);
   };
   const fallback = () => {
@@ -715,6 +1127,7 @@ $('again').addEventListener('click', () => show('intro'));
     done = true;
     setState('');
     body.classList.add('opening');
+    setTimeout(deal, 2600); // 커튼이 걷히고 제목이 나타난 뒤
     cleanUp();
   };
   const start = () => {
@@ -729,6 +1142,7 @@ $('again').addEventListener('click', () => show('intro'));
   if (!matchMedia('(prefers-reduced-motion:no-preference)').matches || !(mobile || matchMedia('(min-width:1001px)').matches)) {
     done = true;
     setState('');
+    deal();
     cleanUp();
     return;
   }
@@ -739,7 +1153,6 @@ $('again').addEventListener('click', () => show('intro'));
   video.addEventListener('error', fallback, true);
   skip.addEventListener('click', finish);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && started) finish(); });
-  document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', finish));
   start(); // 휴대폰은 재생을 요청해야 영상을 받기 시작하기도 한다
   setTimeout(fallback, 5000);
 })();
