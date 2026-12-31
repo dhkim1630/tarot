@@ -61,7 +61,21 @@
   .nav { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
 
   /* 사주 */
-  .form { display:grid; gap:16px; max-width:440px; margin:24px auto 0; padding:20px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43eb; text-align:left; }
+  .form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; max-width:440px; margin:24px auto 0; text-align:left; }
+  .fields { display:grid; align-content:start; gap:16px; }
+  @media (min-width:701px) {
+    /* 이름을 적으면 입력 칸 오른쪽에 한자 영역이 따로 나온다 */
+    #saju { width:min(840px,100vw - 48px); margin-left:50%; transform:translateX(-50%); }
+    .fields, #hanjaBox { padding:20px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43eb; }
+    .form.split { grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:start; gap:20px; max-width:none; }
+    .form.split #hanjaBox { animation:rise .4s backwards; }
+  }
+  @media (max-width:700px) {
+    /* 좁은 화면에는 오른쪽 자리가 없어 입력 칸과 보기 버튼 사이에 둔다 */
+    .form { padding:20px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43eb; }
+    .fields { display:contents; }
+    .form .go { order:1; }
+  }
   .form .birth { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:8px; margin:0; padding:0; border:0; }
   .form legend, .form label { padding:0; margin-bottom:6px; }
   .form label { display:grid; gap:6px; margin:0; }
@@ -334,22 +348,24 @@
       <h2 tabindex="-1">언제 태어나셨나요?</h2>
     </header>
     <form class="form" id="sajuForm">
-      <label>이름 (선택)<input id="nameKo" autocomplete="off" maxlength="5" placeholder="성까지 한글로, 예: 김민준"></label>
-      <fieldset class="birth">
-        <legend>생년월일 (양력)</legend>
-        <select id="birthY" aria-label="태어난 해"></select>
-        <select id="birthM" aria-label="태어난 달"></select>
-        <select id="birthD" aria-label="태어난 날"></select>
-      </fieldset>
-      <label>태어난 시간<select id="birthH"></select></label>
+      <div class="fields">
+        <label>이름 (선택)<input id="nameKo" autocomplete="off" maxlength="5" placeholder="성까지 한글로, 예: 김민준"></label>
+        <fieldset class="birth">
+          <legend>생년월일 (양력)</legend>
+          <select id="birthY" aria-label="태어난 해"></select>
+          <select id="birthM" aria-label="태어난 달"></select>
+          <select id="birthD" aria-label="태어난 날"></select>
+        </fieldset>
+        <label>태어난 시간<select id="birthH"></select></label>
+        <p class="error go" id="sajuError" role="alert" hidden></p>
+        <button class="again go">사주 풀이 보기</button>
+        <p class="fine go">이름과 생일은 이 브라우저 안에서만 쓰고, 탭을 닫으면 지워집니다.</p>
+      </div>
       <div id="hanjaBox" hidden>
         <h3>이름 한자 고르기</h3>
         <p class="dim" id="hanjaHint" aria-live="polite"></p>
         <div id="hanjaRows"></div>
       </div>
-      <p class="error" id="sajuError" role="alert" hidden></p>
-      <button class="again">사주 풀이 보기</button>
-      <p class="fine">이름과 생일은 이 브라우저 안에서만 쓰고, 탭을 닫으면 지워집니다.</p>
     </form>
   </section>
 
@@ -1078,6 +1094,7 @@ let chosenHanja = []; // [{ ko, char }] 글자 자리마다 고른 한자
 function renderHanja() {
   const name = readName(), birth = readBirth(), box = $('hanjaBox');
   box.hidden = !isHangul(name);
+  $('sajuForm').classList.toggle('split', !box.hidden);
   if (box.hidden) return;
   let lacking = [];
   if (realDate(birth)) {
