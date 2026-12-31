@@ -108,9 +108,21 @@
   .f0 { --c:#a9c4a0; } .f1 { --c:#eda594; } .f2 { --c:#dcc08a; } .f3 { --c:#e9e4da; } .f4 { --c:#9fb2d6; }
 
   /* MBTI */
-  .answers { display:grid; gap:12px; max-width:440px; margin:24px auto 0; }
-  .answers button { padding:18px 20px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; font-size:1.0625rem; }
-  @media (hover:hover) { .answers button:hover { background:var(--gold); color:#2c2038; } }
+  .sides { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:560px; margin:24px auto 0; }
+  .sides p { display:grid; place-content:center; min-height:6.5em; margin:0; padding:14px; border:1px solid #d3ae6d99; border-radius:8px; background:#211d43cc; font-size:1.0625rem; word-break:keep-all; }
+  .scale { display:flex; justify-content:space-between; align-items:center; max-width:400px; margin:20px auto 0; }
+  .scale button { display:grid; place-content:center; width:56px; height:56px; }
+  .scale button::before { content:""; width:var(--d); height:var(--d); border:2px solid var(--gold); border-radius:50%; background:#211d43cc; transition:background .15s; }
+  .scale button:nth-child(1), .scale button:nth-child(5) { --d:46px; } .scale button:nth-child(2), .scale button:nth-child(4) { --d:34px; } .scale button:nth-child(3) { --d:22px; }
+  .scale button:active::before { background:var(--gold); }
+  @media (hover:hover) { .scale button:hover::before { background:var(--gold); } }
+  .ends { display:flex; justify-content:space-between; max-width:400px; margin:6px auto 0; font-size:.875rem; color:var(--dim); }
+  .meters { display:grid; gap:14px; max-width:440px; margin:24px auto 0; }
+  .meter { display:grid; grid-template-columns:4.2em 1fr 4.2em; align-items:center; gap:10px; font-size:.9375rem; color:var(--dim); }
+  .meter b { color:var(--gold); }
+  .meter span:last-child { text-align:right; }
+  .meter i { position:relative; height:8px; border-radius:99px; background:#d3ae6d33; }
+  .meter i::after { content:""; position:absolute; top:50%; left:var(--at); width:16px; height:16px; border-radius:50%; background:var(--gold); transform:translate(-50%,-50%); }
   #quizTitle { min-height:2.8em; display:grid; place-content:center; }
   #quizBack { margin-top:14px; color:var(--gold); }
   .known { max-width:440px; margin:14px auto 0; }
@@ -382,7 +394,9 @@
       <p class="dim" id="quizCount"></p>
       <h2 tabindex="-1" id="quizTitle"></h2>
     </header>
-    <div class="answers"><button id="quizA"></button><button id="quizB"></button></div>
+    <div class="sides"><p id="quizA"></p><p id="quizB"></p></div>
+    <div class="scale" id="scale" role="group" aria-label="어느 쪽에 더 가까운가요?"></div>
+    <div class="ends" aria-hidden="true"><span>왼쪽이 딱 나</span><span id="quizMid">반반</span><span>오른쪽이 딱 나</span></div>
     <button id="quizBack">이전 질문</button>
     <details class="more known"><summary>이미 내 유형을 알고 있어요</summary><div class="types" id="types"></div></details>
   </section>
@@ -773,6 +787,20 @@ const YEAR_LUCK = [
   ['책임과 자리가 주어지는 해','맡는 일이 늘고 평가받을 자리가 생기기 쉽습니다. 모두 떠안지 말고 꼭 지킬 것부터 정하면 신뢰가 쌓입니다.'],
   ['배우고 채우는 해','도와주는 사람이나 배울 기회를 만나기 쉽습니다. 서두르지 말고 받아들이는 시간을 가지면 다음 걸음이 가벼워집니다.']
 ];
+// 십성을 다섯 갈래로 묶은 것. 순서는 YEAR_LUCK과 같다: [이름, 어디에 쓰이는 힘인지, 두드러질 때, 균형을 돕는 방향일 때]
+const GODS = [
+  ['비겁', '나를 지키고 함께하는 힘', '내 몫과 내 사람을 지키는 일에 기운을 많이 씁니다. 뜻이 맞는 사람과 나란히 설 때 편하고, 간섭받을 때 지치기 쉽습니다.', '혼자 버티기보다 같은 편을 만드는 것이 힘이 됩니다. 마음 맞는 사람과 일을 나누고, 내 뜻을 짧게라도 먼저 말해 보세요.'],
+  ['식상', '표현하고 만들어 내는 힘', '말하고 만들고 보여 주는 일에 기운을 많이 씁니다. 꺼내 놓을 자리가 있을 때 살아나고, 참기만 할 때 답답해지기 쉽습니다.', '안에 고인 힘을 밖으로 꺼내는 것이 균형을 돕습니다. 생각을 글이나 말, 손으로 만드는 것으로 옮겨 보세요.'],
+  ['재성', '고르고 거두는 힘', '결과를 만들고 쓸모를 따지는 일에 기운을 많이 씁니다. 목표가 눈에 보일 때 힘이 나고, 끝이 흐릿한 일에는 마음이 식기 쉽습니다.', '넘치는 힘을 쏟을 뚜렷한 목표가 균형을 돕습니다. 벌여 둔 것 가운데 하나를 골라 작은 결과까지 내 보세요.'],
+  ['관성', '약속과 질서를 지키는 힘', '맡은 자리와 약속을 지키는 일에 기운을 많이 씁니다. 역할이 분명할 때 든든하고, 책임이 겹칠 때 어깨가 무거워지기 쉽습니다.', '스스로 정한 규칙이 힘의 방향을 잡아 줍니다. 지킬 약속을 하나만 정하고 날짜를 붙여 보세요.'],
+  ['인성', '배우고 채우는 힘', '배우고 이해하고 준비하는 일에 기운을 많이 씁니다. 충분히 알고 나서 움직일 때 편하고, 준비가 길어져 때를 놓치기도 쉽습니다.', '쓰기 전에 먼저 채우는 것이 균형을 돕습니다. 쉬는 시간과 배우는 시간을 일정에 먼저 넣고, 믿을 만한 사람의 도움을 받아 보세요.']
+];
+// 나를 받쳐 주는 기운의 세기: [이름, 풀이]
+const POWER = {
+  strong:['스스로 미는 힘이 큰 편', '내가 정하고 내가 움직일 때 힘이 납니다. 남의 속도에 맞춰야 할 때는 답답할 수 있으니, 힘을 쏟을 곳을 먼저 정해 두면 좋습니다.'],
+  even:['미는 힘과 받아들이는 힘이 고른 편', '밀고 나갈 때와 맞춰 갈 때를 오가는 폭이 넓습니다. 어느 쪽이 편한지는 상황에 따라 달라질 수 있습니다.'],
+  soft:['둘레의 기운을 섬세하게 받아들이는 편', '분위기와 변화를 빨리 알아차리고 맞춰 갑니다. 약하다는 뜻이 아니라 둘레의 영향을 크게 받는다는 뜻이니, 힘이 되는 사람과 환경을 고르는 일이 중요합니다.']
+};
 const HOURS = [['','모름'],['0','자시 (00:00~01:29)'],['1','축시 (01:30~03:29)'],['2','인시 (03:30~05:29)'],['3','묘시 (05:30~07:29)'],['4','진시 (07:30~09:29)'],['5','사시 (09:30~11:29)'],['6','오시 (11:30~13:29)'],['7','미시 (13:30~15:29)'],['8','신시 (15:30~17:29)'],['9','유시 (17:30~19:29)'],['10','술시 (19:30~21:29)'],['11','해시 (21:30~23:29)'],['12','밤 자시 (23:30~23:59)']];
 
 const mod = (n, m) => ((n % m) + m) % m;
@@ -799,25 +827,55 @@ function readSaju({ y, m, d, hour }) {
   const tally = [0, 0, 0, 0, 0];
   [p.year, p.month, p.day, p.time].forEach(c => { if (c) { tally[c.s >> 1]++; tally[BRANCHES[c.b][2]]++; } });
   const me = p.day.s >> 1, max = Math.max(...tally), min = Math.min(...tally);
-  return { p, tally, me, stem: STEMS[p.day.s], strong: tally[me] === max ? me : tally.indexOf(max), weak: tally.indexOf(min) };
+  // 자리마다 무게를 달리해 나를 받쳐 주는 기운(나와 같은 기운, 나를 낳는 기운)의 비율을 셈한다.
+  // 월지 30, 일지 20, 나머지 10: 황태영 외(2023)의 계산 예시에 맞춘 값. 태어난 시를 모르면 남은 80점 안에서 비율을 낸다.
+  const gods = [0, 0, 0, 0, 0]; // GODS 순서
+  const put = (five, weight) => { gods[mod(five - me, 5)] += weight; };
+  [[p.year, 10, 10], [p.month, 10, 30], [p.day, 0, 20], [p.time, 10, 10]].forEach(([c, s, b]) => {
+    if (c) { put(c.s >> 1, s); put(BRANCHES[c.b][2], b); }
+  });
+  const power = Math.round((gods[0] + gods[4]) / gods.reduce((a, b) => a + b) * 100);
+  // 힘이 넉넉하면 내보내는 쪽, 모자라면 받쳐 주는 쪽에서 가장 적은 기운이 균형을 돕는다(억부)
+  const helpful = power >= 50 ? [1, 2, 3] : [4, 0];
+  const need = helpful.reduce((a, b) => gods[b] < gods[a] ? b : a);
+  return { p, tally, me, stem: STEMS[p.day.s], strong: tally[me] === max ? me : tally.indexOf(max), weak: tally.indexOf(min),
+    power, level: POWER[power > 55 ? 'strong' : power < 45 ? 'soft' : 'even'], focus: gods.indexOf(Math.max(...gods)), helpful, need, needFive: (me + need) % 5 };
 }
 
 // ───────── MBTI ─────────
-// 축마다 세 문항이라 동점이 나오지 않는다. [질문, 앞 글자 답, 뒤 글자 답, 축]
+// 직접 지은 문항이며 정식 검사의 문항이 아니다. 축마다 다섯 문항: [상황, 앞 글자 쪽, 뒤 글자 쪽, 축]
+// 두 답은 어느 쪽도 더 좋아 보이지 않게 짝지었고, 화면에서는 좌우를 번갈아 놓는다.
 const QUESTIONS = [
-  ['쉬는 날, 힘이 다시 차오르는 쪽은?','사람들을 만나 이야기할 때','혼자 조용히 보낼 때','EI'],
-  ['처음 가는 곳에서 먼저 눈에 들어오는 것은?','보이는 물건과 분위기 하나하나','이곳에 얽힌 이야기나 떠오르는 상상','SN'],
-  ['친구가 고민을 털어놓으면?','무엇이 문제인지 함께 풀어 본다','얼마나 힘들었는지 먼저 들어 준다','TF'],
-  ['여행을 떠나기 전에는?','갈 곳과 시간을 미리 정해 둔다','큰 틀만 잡고 그때그때 정한다','JP'],
-  ['생각을 정리할 때는?','말하면서 정리되는 편이다','혼자 정리한 뒤에 말하는 편이다','EI'],
-  ['설명을 들을 때 더 편한 쪽은?','실제 예시와 순서를 차례로 듣기','전체 그림과 의미부터 듣기','SN'],
-  ['결정을 내릴 때 더 무겁게 보는 것은?','이치에 맞고 공정한가','사람들의 마음이 다치지 않는가','TF'],
-  ['해야 할 일이 있을 때는?','미리 끝내 두어야 마음이 놓인다','마감이 가까울수록 집중이 잘된다','JP'],
-  ['모르는 사람이 많은 자리에서는?','먼저 말을 거는 편이다','말을 걸어 오면 이야기하는 편이다','EI'],
-  ['더 끌리는 이야기는?','실제로 있었던 생생한 경험담','만약에 이렇다면 하고 뻗어 가는 상상','SN'],
-  ['더 듣기 좋은 칭찬은?','정말 정확하고 유능하다','정말 따뜻하고 고맙다','TF'],
-  ['갑자기 계획이 바뀌면?','새 계획을 다시 세워야 편하다','그 나름대로 재미있다','JP']
+  ['바쁜 한 주가 끝난 저녁','누군가를 만나 떠들고 나면 풀린다','혼자 조용히 있고 나면 풀린다','EI'],
+  ['처음 가 본 가게를 떠올리면','무엇이 어디 있었는지 생각난다','어떤 느낌의 곳이었는지 생각난다','SN'],
+  ['친구의 고민을 들을 때','어떻게 풀면 좋을지 먼저 떠오른다','얼마나 속상했을지 먼저 떠오른다','TF'],
+  ['여행을 앞두고','갈 곳과 시간을 정해 두면 설렌다','비워 둔 시간이 많을수록 설렌다','JP'],
+  ['생각이 복잡할 때','누군가에게 말하다 보면 정리된다','혼자 곱씹다 보면 정리된다','EI'],
+  ['새로운 일을 배울 때','순서대로 따라 해 보며 익힌다','왜 그런지 큰 그림부터 잡는다','SN'],
+  ['모두에게 나눠 줄 일이 있을 때','같은 기준으로 나누는 게 좋다','저마다의 사정을 봐주는 게 좋다','TF'],
+  ['해야 할 일이 생기면','일찍 끝내 두고 쉰다','마감이 다가올 때 몰아서 한다','JP'],
+  ['모르는 사람이 많은 자리에서','여러 사람과 두루 이야기한다','한두 사람과 오래 이야기한다','EI'],
+  ['이야기를 들려줄 때','있었던 일을 차례대로 전한다','떠오른 뜻이나 비유로 전한다','SN'],
+  ['의견이 서로 다를 때','맞고 틀린 점을 짚는 게 편하다','서로 상하지 않을 말을 찾는 게 편하다','TF'],
+  ['쉬는 날 아침','오늘 할 일을 대강 정하고 시작한다','마음 가는 대로 시작한다','JP'],
+  ['기쁜 소식이 생기면','바로 여기저기 알리고 싶다','한동안 혼자 간직하고 싶다','EI'],
+  ['대화가 더 즐거운 쪽은','요즘 겪은 일과 실제로 써먹을 이야기','만약에 이렇다면 하는 상상 이야기','SN'],
+  ['중요한 결정을 돌아볼 때','이유가 분명했으면 마음이 놓인다','내 마음에 맞았으면 마음이 놓인다','TF'],
+  ['물건을 고를 때','하나로 정하고 나면 후련하다','더 볼 것이 남아 있으면 즐겁다','JP'],
+  ['여럿이 하는 일에서','말을 주고받으며 하면 잘된다','각자 하고 나중에 맞추면 잘된다','EI'],
+  ['낯선 길을 찾을 때','눈에 보이는 건물과 거리를 따라간다','대략의 방향과 감을 따라간다','SN'],
+  ['누군가 내 일에 의견을 줄 때','고칠 점을 바로 말해 주는 게 좋다','애쓴 마음을 먼저 알아주는 게 좋다','TF'],
+  ['약속이 갑자기 바뀌면','다시 정해질 때까지 신경이 쓰인다','생긴 틈에 뭘 할지 떠올린다','JP']
 ];
+// 한 축이 정확히 반반일 때만 하나 더 묻는다. 이때는 ‘반반’을 고를 수 없다.
+const TIEBREAKS = [
+  ['하루를 통째로 비울 수 있다면','사람들과 보내고 싶다','나 혼자 보내고 싶다','EI'],
+  ['더 믿음이 가는 것은','직접 보고 겪은 것','문득 스치는 느낌','SN'],
+  ['꼭 하나만 고른다면','이치에 맞는 쪽을 고른다','마음이 가는 쪽을 고른다','TF'],
+  ['더 편안한 하루는','미리 정한 대로 흘러간 날','그때그때 정하며 흘러간 날','JP']
+];
+const AXES = ['EI', 'SN', 'TF', 'JP'];
+const SCALE = ['왼쪽이 딱 나', '왼쪽에 조금 더 가깝다', '반반', '오른쪽에 조금 더 가깝다', '오른쪽이 딱 나'];
 const LETTERS = {
   E:['밖에서 힘을 얻는 편','사람을 만나고 움직일 때 기운이 살아납니다.'], I:['안에서 힘을 얻는 편','혼자 고요히 있을 때 기운이 채워집니다.'],
   S:['눈앞의 사실을 보는 편','직접 보고 겪은 것을 믿고 차근차근 나아갑니다.'], N:['가능성을 보는 편','보이는 것 너머의 의미와 다음 장면을 그립니다.'],
@@ -1057,6 +1115,17 @@ function deal() {
 const sections = parts => `<div class="deep">${parts.map(([title, lines, cls]) =>
   `<section><h3>${title}</h3>${lines.map(l => `<p${cls ? ` class="${cls}"` : ''}>${l}</p>`).join('')}</section>`).join('')}</div>`;
 
+const sources = list => `<details class="more"><summary>참고한 연구</summary>${list.map(l => `<p class="fine">${l}</p>`).join('')}</details>`;
+const SAJU_SOURCES = [
+  '기운의 세기: 황태영 외(2023), 동의신경정신과학회지 34(2). 자리마다 무게를 달리해 세기를 셈하는 방법만 빌렸습니다.',
+  '균형을 돕는 방향: 김한나(2026), 「명리학의 용신 추구 기제에 관한 고찰」, 동방문화와 사상 20.'
+];
+const MBTI_SOURCES = [
+  '다섯 단계 답: Lingel 외(2024), Organizational Research Methods. 둘 중 하나만 고르게 할 때보다 여러 단계로 답할 때 결과가 더 안정적이었습니다.',
+  '두 답의 짝짓기: Li 외(2025), Organizational Research Methods 28(2).',
+  '유형과 함께 비율 보여 주기: Rajeswari 외(2025), International Journal of Social Science Research 2(3). 가운데에 가까운 사람은 다시 검사하면 유형이 바뀌기 쉽습니다.'
+];
+
 // ───────── 사주 화면 ─────────
 const fill = (id, items) => { $(id).innerHTML = items.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
 const upTo = (n, unit) => [['', unit], ...Array.from({ length: n }, (_, i) => [i + 1, `${i + 1}${unit}`])];
@@ -1154,9 +1223,9 @@ $('sajuForm').addEventListener('submit', e => {
 });
 
 function showSaju() {
-  const birth = results.saju, { p, tally, me, stem, strong, weak } = readSaju(birth);
+  const birth = results.saju, { p, tally, me, stem, strong, weak, power, level, focus, helpful, need, needFive } = readSaju(birth);
   const now = new Date().getFullYear(), yp = pillar(now - 4);
-  const luck = YEAR_LUCK[mod((yp.s >> 1) - me, 5)];
+  const turn = mod((yp.s >> 1) - me, 5), luck = YEAR_LUCK[turn];
   const cell = (ko, hanja, five) => `<span class="f${five}"><b>${hanja}</b>${ko}</span>`;
   const column = ([label, c]) => `<div><small>${label}</small>${c ? cell(STEMS[c.s][0], STEMS[c.s][1], c.s >> 1) + cell(...BRANCHES[c.b]) : '<span>?</span><span>?</span>'}</div>`;
   const named = nameLines(birth), written = named.length ? [...birth.name].map((ko, i) => birth.hanja[i] || ko).join('') : '';
@@ -1165,36 +1234,59 @@ function showSaju() {
   $('sajuBody').innerHTML = `<div class="pillars">${[['태어난 시', p.time], ['태어난 날', p.day], ['태어난 달', p.month], ['태어난 해', p.year]].map(column).join('')}</div>
     <p class="five">${FIVE.map((f, i) => `<span class="f${i}">${f.name} <b>${tally[i]}</b></span>`).join('')}</p>` + sections([
     [`타고난 나: ${stem[0]}${'목화토금수'[me]}(${stem[1]}${FIVE[me].hanja}), ${stem[2]}`, [stem[3], `<b>빛나는 점.</b> ${stem[4]}`, `<b>살필 점.</b> ${stem[5]}`]],
+    [`나를 받쳐 주는 힘: ${level[0]}`, [`여덟 글자에서 나와 같거나 나를 키우는 기운이 <b>${power}%</b>입니다. ${level[1]}`]],
     ['다섯 기운의 균형', [`<b>가장 많은 기운, ${FIVE[strong].name}.</b> ${FIVE[strong].much}`,
-      `<b>${tally[weak] ? '가장 적은' : '보이지 않는'} 기운, ${FIVE[weak].name}.</b> ${FIVE[weak].little} ${FIVE[weak].act}`]],
+      `<b>${tally[weak] ? '가장 적은' : '보이지 않는'} 기운, ${FIVE[weak].name}.</b> ${FIVE[weak].little}`]],
+    [`기운이 주로 쓰이는 곳: ${GODS[focus][1]}`, [GODS[focus][2]]],
+    [`균형을 돕는 방향: ${GODS[need][1]}`, [GODS[need][3], `<b>${FIVE[needFive].name} 기운을 쓰는 작은 일.</b> ${FIVE[needFive].act}`]],
     ...(named.length ? [['이름에 담긴 뜻', named]] : []),
-    [`${now}년 ${STEMS[yp.s][0]}${BRANCHES[yp.b][0]}년의 흐름`, [`<b>${luck[0]}.</b> ${luck[1]}`]]
-  ]) + `<p class="fine">${birth.hour === null ? '태어난 시를 빼고 여섯 글자로 풀이했습니다. ' : ''}사주를 간단히 줄인 풀이입니다. 재미로 즐겨 주세요.</p>`;
+    [`${now}년 ${STEMS[yp.s][0]}${BRANCHES[yp.b][0]}년의 흐름`, [`<b>${luck[0]}.</b> ${luck[1]}`, helpful.includes(turn) && turn !== focus ? '올해 드는 기운은 내 사주의 균형을 돕는 쪽입니다. 하고 싶던 일을 조금 앞당겨 보아도 좋습니다.' : '올해 드는 기운은 이미 넉넉한 쪽을 더 채웁니다. 새로 늘리기보다 덜어 낼 것을 먼저 고르면 편안합니다.']]
+  ]) + `<p class="fine">${birth.hour === null ? '태어난 시를 빼고 여섯 글자로 풀이했습니다. ' : ''}사주를 간단히 줄인 풀이입니다. 사주로 성격이나 앞날을 맞힐 수 있다고 과학으로 확인된 것은 아니니 재미로 즐겨 주세요.</p>` + sources(SAJU_SOURCES);
   show('sajuResult');
 }
 
 // ───────── MBTI 화면 ─────────
 let answers = [];
+// answers에는 앞 글자 쪽이면 +, 뒤 글자 쪽이면 -로 -2에서 2까지 담는다
 function startQuiz() { answers = []; renderQuestion(); show('mbti'); }
+const axisSum = (axis, list) => list.reduce((sum, q, i) => q[3] === axis && i < answers.length ? sum + answers[i] : sum, 0);
+const quizList = () => answers.length < QUESTIONS.length ? QUESTIONS
+  : [...QUESTIONS, ...TIEBREAKS.filter(q => axisSum(q[3], QUESTIONS) === 0)];
+// 같은 축 안에서도, 이어지는 문항 사이에서도 좌우가 섞이게 한다
+const flipped = i => (Math.floor(i / 4) + i % 4) % 2 === 1;
 function renderQuestion() {
-  const [q, a, b] = QUESTIONS[answers.length];
-  $('quizCount').textContent = `${answers.length + 1} / ${QUESTIONS.length}`;
+  const i = answers.length, [q, a, b] = quizList()[i], extra = i >= QUESTIONS.length;
+  $('quizCount').textContent = extra ? '반반으로 나온 것이 있어 하나 더 여쭤봅니다' : `${i + 1} / ${QUESTIONS.length}`;
   $('quizTitle').textContent = q;
-  $('quizA').textContent = a;
-  $('quizB').textContent = b;
-  $('quizBack').style.visibility = answers.length ? 'visible' : 'hidden';
+  $('quizA').textContent = flipped(i) ? b : a;
+  $('quizB').textContent = flipped(i) ? a : b;
+  $('scale').children[2].style.visibility = $('quizMid').style.visibility = extra ? 'hidden' : 'visible';
+  $('quizBack').style.visibility = i ? 'visible' : 'hidden';
 }
-function answer(side) {
-  answers.push(QUESTIONS[answers.length][3][side]);
-  if (answers.length === QUESTIONS.length) {
-    return finishMbti(['EI', 'SN', 'TF', 'JP'].map(axis => answers.filter(l => l === axis[0]).length > 1 ? axis[0] : axis[1]).join(''));
+function answer(step) { // step: 왼쪽 끝 0에서 오른쪽 끝 4
+  answers.push((2 - step) * (flipped(answers.length) ? -1 : 1));
+  const list = quizList();
+  if (answers.length < list.length) {
+    renderQuestion();
+    return $('quizTitle').focus({ preventScroll: true });
   }
-  renderQuestion();
-  $('quizTitle').focus({ preventScroll: true });
+  const sums = AXES.map(axis => axisSum(axis, list));
+  finishMbti(sums.map((sum, i) => AXES[i][sum > 0 ? 0 : 1]).join(''),
+    sums.map((sum, i) => Math.round(50 + sum / (2 * list.filter(q => q[3] === AXES[i]).length) * 50)));
 }
-function finishMbti(type) { save('mbti', type); showMbti(); }
-$('quizA').addEventListener('click', () => answer(0));
-$('quizB').addEventListener('click', () => answer(1));
+// share: 축마다 앞 글자 쪽의 비율(%). 유형을 직접 고르면 없다
+function finishMbti(type, share = null) { results.mbtiShare = share; save('mbti', type); showMbti(); }
+// 가운데에 가까운 축의 번호. 가장 가까운 것부터
+const nearAxes = share => (share || []).map((v, i) => [Math.abs(v - 50), i]).filter(([gap]) => gap <= 10).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+const otherLetter = l => AXES.find(axis => axis.includes(l)).replace(l, '');
+// N(엔)만 받침이 있다
+const letterJosa = (l, withFinal, without) => l + (l === 'N' ? withFinal : without);
+$('scale').replaceChildren(...SCALE.map((label, step) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', () => answer(step));
+  return b;
+}));
 $('quizBack').addEventListener('click', () => { answers.pop(); renderQuestion(); });
 $('types').replaceChildren(...Object.keys(TYPES).map(t => {
   const b = document.createElement('button');
@@ -1204,14 +1296,20 @@ $('types').replaceChildren(...Object.keys(TYPES).map(t => {
 }));
 
 function showMbti() {
-  const type = results.mbti, [name, look, shine, watch, act] = TYPES[type];
+  const type = results.mbti, share = results.mbtiShare, [name, look, shine, watch, act] = TYPES[type];
+  const near = nearAxes(share), neighbor = near.length && [...type].map((l, i) => i === near[0] ? otherLetter(l) : l).join('');
   $('mbtiTitle').textContent = type;
   $('mbtiName').textContent = name;
-  $('mbtiBody').innerHTML = sections([
+  const meters = share ? `<div class="meters">${AXES.map((axis, i) => {
+    const side = (l, v) => `<span>${l === type[i] ? `<b>${l} ${v}%</b>` : `${l} ${v}%`}</span>`;
+    return `<div class="meter">${side(axis[0], share[i])}<i style="--at:${100 - share[i]}%"></i>${side(axis[1], 100 - share[i])}</div>`;
+  }).join('')}</div>` : '';
+  $('mbtiBody').innerHTML = meters + sections([
     ['이런 사람입니다', [look, `<b>빛나는 점.</b> ${shine}`, `<b>살필 점.</b> ${watch}`]],
-    ['네 글자 풀이', [...type].map(l => `<b>${l}, ${LETTERS[l][0]}.</b> ${LETTERS[l][1]}`)],
+    ['네 글자 풀이', [...type].map((l, i) => `<b>${l}, ${LETTERS[l][0]}.</b> ${LETTERS[l][1]}${near.includes(i) ? ` 다만 ${letterJosa(otherLetter(l), '과', '와')} 거의 비슷해서, ${LETTERS[otherLetter(l)][0].replace(/ 편$/, '')} 모습도 자주 나옵니다.` : ''}`)],
+    ...(neighbor ? [[`가까운 이웃 유형: ${neighbor}, ${TYPES[neighbor][0]}`, [`${letterJosa(type[near[0]], '과', '와')} ${letterJosa(neighbor[near[0]], '이', '가')} 거의 반반이라, 다음에 다시 하면 ${neighbor}로 나올 수도 있습니다. ${TYPES[neighbor][1]} 이 설명도 함께 읽고 더 나다운 쪽을 골라 보세요.`]]] : []),
     ['오늘 해 볼 작은 일', [act]]
-  ]) + '<p class="fine">열두 문항으로 가볍게 살펴본 결과이며 정식 MBTI 검사는 아닙니다.</p>';
+  ]) + `<p class="fine">${share ? '스무 문항으로 가볍게 살펴본 결과이며 ' : ''}정식 MBTI 검사는 아닙니다. 비율은 능력이 아니라 어느 쪽이 더 편한지를 나타냅니다.</p>` + sources(MBTI_SOURCES);
   show('mbtiResult');
 }
 
@@ -1229,8 +1327,14 @@ const quoted = c => `‘${CARDS[c.id][c.rev ? 4 : 2]}’`;
 // 낱말 뒤에 작은따옴표가 있어도 받침에 맞는 조사를 붙인다
 const quotedJosa = (c, withFinal, without) => quoted(c) + josa(CARDS[c.id][c.rev ? 4 : 2], withFinal, without).slice(CARDS[c.id][c.rev ? 4 : 2].length);
 
-function weaveAll({ saju, mbti: type, tarot: { cards, topic: about } }) {
-  const { stem, me, tally, strong, weak, p } = readSaju(saju);
+// 사주에서 나를 받쳐 주는 힘 × MBTI의 E/I
+const DRIVE = {
+  E:['사주의 미는 힘과 밖에서 힘을 얻는 마음이 같은 쪽을 봅니다. 시작은 빠르니 듣는 시간만 조금 더 두면 좋습니다.','사주는 둘레의 기운을 섬세하게 받아들이는데 마음은 사람들 속에서 힘을 얻습니다. 그래서 누구와 함께 있는지가 하루를 크게 바꿉니다.'],
+  I:['겉은 조용해도 사주에는 스스로 미는 힘이 넉넉합니다. 혼자 정리하는 시간이 끝나면 생각보다 단단하게 움직입니다.','사주도 마음도 바깥의 자극을 깊이 받아들이는 편입니다. 쉬는 시간을 먼저 챙길수록 가진 섬세함이 힘이 됩니다.']
+};
+function weaveAll({ saju, mbti: type, mbtiShare, tarot: { cards, topic: about } }) {
+  const { stem, me, tally, strong, weak, p, power, level, needFive } = readSaju(saju);
+  const near = nearAxes(mbtiShare)[0];
   const kind = TYPES[type][0], three = cards.length === 3;
   const now = cards[three ? 1 : 0], next = cards[cards.length - 1];
   const side = c => LENS[c.id][c.rev ? 3 : 2], name = c => CARDS[c.id][0], element = LENS[now.id][0];
@@ -1247,7 +1351,8 @@ function weaveAll({ saju, mbti: type, tarot: { cards, topic: about } }) {
     ['세 가지를 한 줄로 엮으면', '사주 × MBTI × 타로', [
       `<b>${josa(stem[2], '을', '를')} 닮은 바탕에 ‘${kind}’의 마음을 지닌 사람이, 지금 ${quoted(now)}의 길목에 서 있습니다.</b>`,
       BLEND[outward.map(Number).join('')]]],
-    ['타고난 바탕과 마음이 만나는 자리', '사주 × MBTI', [ROOTS[me][temper], ...given]],
+    ['타고난 바탕과 마음이 만나는 자리', '사주 × MBTI', [ROOTS[me][temper], ...(level === POWER.even ? [] : [DRIVE[type[0]][power > 50 ? 0 : 1]]),
+      ...(near === undefined ? [] : [`${letterJosa(type[near], '과', '와')} ${letterJosa(otherLetter(type[near]), '이', '가')} 거의 반반이니, ${LETTERS[otherLetter(type[near])][0].replace(/ 편$/, '')} 모습도 함께 지니고 있습니다.`]), ...given]],
     ['지금 이 카드가 찾아온 까닭', '타로 × 사주 × MBTI', [
       ...(three ? [cards[0].rev
         ? `지나온 때의 ${quotedJosa(cards[0], '은', '는')} 사주에 가장 많은 ${FIVE[strong].name} 기운이 한쪽으로 쏠렸던 시간과 닿아 있을 수 있습니다.`
@@ -1264,7 +1369,7 @@ function weaveAll({ saju, mbti: type, tarot: { cards, topic: about } }) {
       `사주에서 ${scarce} ${FIVE[weak].name} 기운 때문에 ${GAP[weak]}. 여기에 ‘${kind}’의 마음이 겹치면, ${TYPES[type][3]}`,
       `그래서 타로가 이렇게 묻습니다. <b>${side(now)[1]}</b>`]],
     ['세 가지를 이어서 해 볼 일', '이번 주', [
-      `<b>먼저, 모자란 기운을 채웁니다.</b> ${FIVE[weak].act}`,
+      `<b>먼저, 사주의 균형을 돕습니다.</b> ${FIVE[needFive].act}`,
       `<b>그다음, 카드의 흐름을 탑니다.</b> ${side(next)[2]}`,
       `<b>마지막으로, 마음의 습관을 살짝 바꿉니다.</b> ${TYPES[type][4]}`]]
   ];
