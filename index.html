@@ -427,6 +427,7 @@
       <button class="spread" data-length="20"><span class="pile"><i></i></span><span><b>간단히</b><small>스무 문항</small></span></button>
       <button class="spread" data-length="60"><span class="pile"><i></i><i></i><i></i></span><span><b>자세히</b><small>예순 문항</small></span></button>
     </div>
+    <button class="again" id="resumeQuiz" hidden></button>
     <details class="more known"><summary>이미 내 유형을 알고 있어요</summary><div class="types" id="types"></div></details>
   </section>
 
@@ -1107,7 +1108,13 @@ function show(phase) {
   if (AGAIN[phase]) $('again').textContent = AGAIN[phase][0];
   window.scrollTo(0, 0);
   $(phase).querySelector('h1,h2').focus({ preventScroll: true });
+  // 첫 화면을 벗어나면 방문 기록을 한 칸만 쌓아, 뒤로 가기가 사이트를 나가지 않고 첫 화면으로 오게 한다
+  if (phase !== 'home' && !history.state?.inside) history.pushState({ inside: true }, '');
+  else if (phase === 'home' && history.state?.inside) history.back();
 }
+history.scrollRestoration = 'manual';
+if (history.state?.inside) history.replaceState(null, ''); // 새로고침하면 첫 화면에서 다시 시작한다
+window.addEventListener('popstate', () => { if (!history.state?.inside && document.body.dataset.phase !== 'home') show('home'); });
 
 function startDraw(key) {
   topic = key;
@@ -1234,6 +1241,8 @@ function renderHome() {
   $('homeHint').textContent = left === 3 ? '마음이 가는 카드를 고르세요.' : left ? `${left === 2 ? '두 가지' : '한 가지'}를 더 보면 종합 풀이가 열립니다.` : '세 가지 풀이가 모두 모였습니다.';
   $('toTotal').hidden = left > 0;
   $('lastMatch').hidden = !results.match;
+  $('resumeQuiz').hidden = !results.quiz;
+  if (results.quiz) $('resumeQuiz').textContent = `하던 검사 이어서 하기 (${results.quiz.answers.length}문항 답함)`;
 }
 
 // 첫 화면의 카드 세 장: 뒷면으로 나타났다가 차례로 뒤집힌다
@@ -1476,7 +1485,9 @@ setWho(results.saju?.who || 'self');
 // ───────── MBTI 화면 ─────────
 let answers = [], asked = [], spare = []; // asked: 모두에게 묻는 문항, spare: 반반에 가까운 축에만 더 묻는 문항
 // answers에는 앞 글자 쪽이면 +, 뒤 글자 쪽이면 -로 -2에서 2까지 담는다
-function startQuiz(length) { answers = []; asked = QUESTIONS.slice(0, length); spare = QUESTIONS.slice(length, length + 20); renderQuestion(); show('mbti'); }
+function startQuiz(length, given = []) { answers = [...given]; asked = QUESTIONS.slice(0, length); spare = QUESTIONS.slice(length, length + 20); renderQuestion(); show('mbti'); }
+// 검사 도중에 나가도 이어서 할 수 있게 답한 데까지 남긴다
+const keepQuiz = () => save('quiz', answers.length ? { length: asked.length, answers } : null);
 const axisSum = (axis, list) => list.reduce((sum, q, i) => q[3] === axis && i < answers.length ? sum + answers[i] : sum, 0);
 const axisCount = (axis, list) => list.filter(q => q[3] === axis).length;
 // 답한 만큼만으로 다음 문항을 정하므로 ‘이전 질문’으로 돌아가도 같은 차례가 된다
@@ -1511,6 +1522,7 @@ function answer(step) { // step: 왼쪽 끝 0에서 오른쪽 끝 4
   answers.push((2 - step) * (flipped(answers.length) ? -1 : 1));
   const list = quizList();
   if (answers.length < list.length) {
+    keepQuiz();
     renderQuestion();
     return $('quizTitle').focus({ preventScroll: true });
   }
@@ -1519,7 +1531,7 @@ function answer(step) { // step: 왼쪽 끝 0에서 오른쪽 끝 4
     sums.map((sum, i) => Math.round(50 + sum / (2 * axisCount(AXES[i], list)) * 50)), list.length);
 }
 // share: 축마다 앞 글자 쪽의 비율(%), length: 답한 문항 수. 유형을 직접 고르면 없다
-function finishMbti(type, share = null, length = 0) { results.mbtiShare = share; results.mbtiLength = length; save('mbti', type); showMbti(); }
+function finishMbti(type, share = null, length = 0) { results.mbtiShare = share; results.mbtiLength = length; results.quiz = null; save('mbti', type); showMbti(); }
 // 가운데에 가까운 축의 번호. 가장 가까운 것부터
 const nearAxes = share => (share || []).map((v, i) => [Math.abs(v - 50), i]).filter(([gap]) => gap <= 10).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
 const otherLetter = l => AXES.find(axis => axis.includes(l)).replace(l, '');
@@ -1531,7 +1543,8 @@ $('scale').replaceChildren(...SCALE.map((label, step) => {
   b.addEventListener('click', () => answer(step));
   return b;
 }));
-$('quizBack').addEventListener('click', () => { answers.pop(); renderQuestion(); });
+$('quizBack').addEventListener('click', () => { answers.pop(); keepQuiz(); renderQuestion(); });
+$('resumeQuiz').addEventListener('click', () => startQuiz(results.quiz.length, results.quiz.answers));
 document.querySelectorAll('#mbtiIntro .spread').forEach(b => b.addEventListener('click', () => startQuiz(Number(b.dataset.length))));
 $('types').replaceChildren(...Object.keys(TYPES).map(t => {
   const b = document.createElement('button');
