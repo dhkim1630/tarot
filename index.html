@@ -387,6 +387,18 @@
     <div id="sajuBody"></div>
   </section>
 
+  <section id="mbtiIntro" hidden>
+    <header>
+      <h2 tabindex="-1">얼마나 자세히 살펴볼까요?</h2>
+      <p>맞고 틀린 답은 없습니다. 평소의 나에게 더 가까운 쪽을 고르세요.</p>
+    </header>
+    <div class="spreads">
+      <button class="spread" data-length="20"><span class="pile"><i></i></span><span><b>간단히</b><small>스무 문항</small></span></button>
+      <button class="spread" data-length="60"><span class="pile"><i></i><i></i><i></i></span><span><b>자세히</b><small>예순 문항</small></span></button>
+    </div>
+    <details class="more known"><summary>이미 내 유형을 알고 있어요</summary><div class="types" id="types"></div></details>
+  </section>
+
   <section id="mbti" hidden>
     <header>
       <p class="dim" id="quizCount"></p>
@@ -396,7 +408,6 @@
     <div class="scale" id="scale" role="group" aria-label="어느 쪽에 더 가까운가요?"></div>
     <div class="ends" aria-hidden="true"><span>왼쪽이 딱 나</span><span id="quizMid">반반</span><span>오른쪽이 딱 나</span></div>
     <button id="quizBack">이전 질문</button>
-    <details class="more known"><summary>이미 내 유형을 알고 있어요</summary><div class="types" id="types"></div></details>
   </section>
 
   <section id="mbtiResult" hidden>
@@ -789,38 +800,69 @@ function readSaju({ y, m, d, hour }) {
 }
 
 // ───────── MBTI ─────────
-// 직접 지은 문항이며 정식 검사의 문항이 아니다. 축마다 다섯 문항: [상황, 앞 글자 쪽, 뒤 글자 쪽, 축]
+// 직접 지은 문항이며 정식 검사의 문항이 아니다. 정식 검사가 공개한 짜임(네 축, 축마다 다섯 갈래)만 따랐다.
+// 갈래마다 세 문항: [상황, 앞 글자 쪽, 뒤 글자 쪽]. 첫 문항은 간단히와 자세히에 모두, 나머지 둘은 자세히에만 나온다.
 // 두 답은 어느 쪽도 더 좋아 보이지 않게 짝지었고, 화면에서는 좌우를 번갈아 놓는다.
-const QUESTIONS = [
-  ['바쁜 한 주가 끝난 저녁','누군가를 만나 떠들고 나면 풀린다','혼자 조용히 있고 나면 풀린다','EI'],
-  ['처음 가 본 가게를 떠올리면','무엇이 어디 있었는지 생각난다','어떤 느낌의 곳이었는지 생각난다','SN'],
-  ['친구의 고민을 들을 때','어떻게 풀면 좋을지 먼저 떠오른다','얼마나 속상했을지 먼저 떠오른다','TF'],
-  ['여행을 앞두고','갈 곳과 시간을 정해 두면 설렌다','비워 둔 시간이 많을수록 설렌다','JP'],
-  ['생각이 복잡할 때','누군가에게 말하다 보면 정리된다','혼자 곱씹다 보면 정리된다','EI'],
-  ['새로운 일을 배울 때','순서대로 따라 해 보며 익힌다','왜 그런지 큰 그림부터 잡는다','SN'],
-  ['모두에게 나눠 줄 일이 있을 때','같은 기준으로 나누는 게 좋다','저마다의 사정을 봐주는 게 좋다','TF'],
-  ['해야 할 일이 생기면','일찍 끝내 두고 쉰다','마감이 다가올 때 몰아서 한다','JP'],
-  ['모르는 사람이 많은 자리에서','여러 사람과 두루 이야기한다','한두 사람과 오래 이야기한다','EI'],
-  ['이야기를 들려줄 때','있었던 일을 차례대로 전한다','떠오른 뜻이나 비유로 전한다','SN'],
-  ['의견이 서로 다를 때','맞고 틀린 점을 짚는 게 편하다','서로 상하지 않을 말을 찾는 게 편하다','TF'],
-  ['쉬는 날 아침','오늘 할 일을 대강 정하고 시작한다','마음 가는 대로 시작한다','JP'],
-  ['기쁜 소식이 생기면','바로 여기저기 알리고 싶다','한동안 혼자 간직하고 싶다','EI'],
-  ['대화가 더 즐거운 쪽은','요즘 겪은 일과 실제로 써먹을 이야기','만약에 이렇다면 하는 상상 이야기','SN'],
-  ['중요한 결정을 돌아볼 때','이유가 분명했으면 마음이 놓인다','내 마음에 맞았으면 마음이 놓인다','TF'],
-  ['물건을 고를 때','하나로 정하고 나면 후련하다','더 볼 것이 남아 있으면 즐겁다','JP'],
-  ['여럿이 하는 일에서','말을 주고받으며 하면 잘된다','각자 하고 나중에 맞추면 잘된다','EI'],
-  ['낯선 길을 찾을 때','눈에 보이는 건물과 거리를 따라간다','대략의 방향과 감을 따라간다','SN'],
-  ['누군가 내 일에 의견을 줄 때','고칠 점을 바로 말해 주는 게 좋다','애쓴 마음을 먼저 알아주는 게 좋다','TF'],
-  ['약속이 갑자기 바뀌면','다시 정해질 때까지 신경이 쓰인다','생긴 틈에 뭘 할지 떠올린다','JP']
-];
+const FACETS = {
+  EI:[
+    // 먼저 다가가기, 다가오면 맞이하기
+    [['새로 온 사람이 옆자리에 앉으면','먼저 말을 붙여 본다','말을 걸어 오면 반갑게 받는다'], ['오래 못 본 친구가 문득 생각나면','바로 안부를 보낸다','마음에 두었다가 연락이 오면 반긴다'], ['엘리베이터에서 이웃을 만나면','날씨 이야기라도 먼저 꺼낸다','인사를 받으면 웃으며 답한다']],
+    // 드러내기, 담아 두기
+    [['뜻밖의 선물을 받으면','좋아하는 티가 바로 난다','속으로 더 크게 기뻐한다'], ['속상한 일이 있던 날','얼굴이나 말에 금세 드러난다','묻기 전에는 남들이 잘 모른다'], ['재미있는 생각이 떠오르면','떠오르는 대로 바로 말한다','속에서 다듬은 다음 말한다']],
+    // 두루 사귀기, 깊이 사귀기
+    [['생일을 보낸다면','아는 사람을 두루 불러 모은다','가장 가까운 한두 사람과 보낸다'], ['새 모임에 몇 번 나가고 나면','아는 얼굴이 많아진다','깊이 친해진 한 사람이 생긴다'], ['주말 약속을 잡는다면','여럿이 한자리에 모이는 약속','둘이서 오래 앉아 있는 약속']],
+    // 어울려 알아 가기, 혼자 살펴보기
+    [['관심 가는 것이 생겼을 때','잘 아는 사람을 만나 이야기한다','글이나 영상을 혼자 찾아본다'], ['재미있어 보이는 놀이판이 벌어지면','일단 끼어서 같이 해 본다','구경하면서 천천히 익힌다'], ['처음 가는 도시에서','그곳 사람들에게 물어 가며 다닌다','혼자 걸으며 찬찬히 둘러본다']],
+    // 활기, 고요
+    [['쉬러 간 곳에서 더 끌리는 자리는','음악과 말소리로 북적이는 자리','잔잔하고 말소리가 적은 자리'], ['여럿이 함께 탄 차 안에서','이야기와 노래로 분위기를 띄운다','창밖을 보며 듣는 편이 편하다'], ['좋아하는 노래가 나오면','따라 부르며 몸을 들썩인다','가만히 귀 기울여 듣는다']]
+  ],
+  SN:[
+    // 드러난 사실, 숨은 뜻
+    [['영화를 보고 나서 먼저 떠오르는 것은','기억에 남은 장면과 대사','그 이야기가 품은 뜻'], ['누군가의 말을 들을 때','말한 내용을 그대로 새겨듣는다','말 뒤에 숨은 뜻을 헤아린다'], ['그림 한 점 앞에 서면','색과 모양을 하나하나 들여다본다','무엇을 말하려는 그림인지 생각한다']],
+    // 현실, 상상
+    [['빈방이 하나 생긴다면','지금 필요한 쓰임새부터 따진다','어떤 방이 될지 마음껏 그려 본다'], ['멍하니 있을 때 머릿속에는','오늘 있었던 일이나 곧 할 일이 떠오른다','일어난 적 없는 이야기가 떠오른다'], ['복권 이야기가 나오면','당첨될 가능성부터 떠올린다','당첨된 뒤의 하루를 그려 본다']],
+    // 쓸모, 생각
+    [['새 물건이 생기면','어디에 쓸지가 먼저 궁금하다','어떤 원리로 움직이는지 먼저 궁금하다'], ['강연을 듣고 남았으면 하는 것은','내일 바로 써먹을 방법','오래 곱씹게 되는 생각'], ['책을 고를 때 손이 가는 쪽은','생활에 보탬이 되는 책','생각할 거리를 던지는 책']],
+    // 겪어서 알기, 이치로 알기
+    [['처음 하는 요리가 뜻대로 안 되면','몇 번 더 해 보며 손으로 익힌다','왜 그렇게 되는지부터 알아본다'], ['누군가의 조언이 더 와닿을 때는','직접 겪은 일을 들려줄 때','흩어진 일을 하나로 꿰어 줄 때'], ['처음 해 보는 놀이를 배울 때','한 판 해 보면서 배운다','규칙의 짜임부터 이해하고 싶다']],
+    // 익숙함, 새로움
+    [['명절이나 기념일은','늘 하던 대로 보내야 제맛이다','해마다 다르게 보내야 재미있다'], ['단골 식당에 가면','늘 먹던 것을 시킨다','안 먹어 본 것을 시킨다'], ['집에 가는 길은','익숙한 길로 가야 마음이 편하다','가끔 다른 길로 가야 즐겁다']]
+  ],
+  TF:[
+    // 따져 보기, 헤아리기
+    [['친구 둘이 다투고 나를 찾아오면','무슨 일이 있었는지부터 따져 본다','두 사람의 마음부터 살핀다'], ['어려운 선택을 앞두면','좋은 점과 나쁜 점을 견주어 본다','누가 기뻐하고 누가 아플지 떠올린다'], ['친구가 일을 그만두고 싶다고 하면','그만두면 무엇이 달라질지 같이 따져 본다','얼마나 지쳤는지부터 들어 준다']],
+    // 이치, 온정
+    [['친구가 약속에 자꾸 늦으면','늦지 않을 방법을 같이 찾는다','무슨 사정이 있는지 마음이 쓰인다'], ['여럿이 밥값을 나눌 때','먹은 만큼 나누는 게 편하다','형편에 맞춰 나누는 게 편하다'], ['놀이에서 어린 동생이 규칙을 어기면','규칙을 다시 알려 주고 이어 간다','즐겁게 놀도록 슬쩍 넘어간다']],
+    // 되묻기, 맞춰 주기
+    [['모두 찬성하는데 나만 궁금한 점이 있으면','그 자리에서 물어본다','흐름을 깨지 않고 나중에 물어본다'], ['들은 말이 내가 아는 것과 다르면','정말 그런지 되묻는다','그럴 수도 있겠다며 듣는다'], ['설명을 듣다가 고개가 갸웃해지면','왜 그런지 바로 물어본다','우선 끝까지 따라가 본다']],
+    // 다듬을 점 보기, 좋은 점 보기
+    [['친구가 직접 만든 것을 보여 주면','더 나아질 점이 먼저 보인다','잘된 점이 먼저 보인다'], ['써 본 물건의 후기를 남긴다면','아쉬운 점을 꼼꼼히 적는다','마음에 든 점을 넉넉히 적는다'], ['함께 본 공연이 끝나고 나누는 말은','아쉬웠던 대목 이야기가 많다','좋았던 대목 이야기가 많다']],
+    // 단호함, 부드러움
+    [['부탁을 거절해야 할 때','짧고 분명하게 말한다','서운하지 않게 돌려 말한다'], ['함께 정한 것을 누군가 못 지키면','정한 대로 하자고 말한다','이번만은 봐주고 싶어진다'], ['친구가 입어 본 옷이 안 어울릴 때','안 어울린다고 바로 말한다','다른 옷이 더 예쁘다고 말한다']]
+  ],
+  JP:[
+    // 가지런함, 느긋함
+    [['여행 가방을 쌀 때','챙길 것을 적어 놓고 하나씩 넣는다','생각나는 대로 넣고 없으면 가서 구한다'], ['휴대폰 속 사진은','종류별로 정리해 두어야 편하다','쌓여 있어도 그때그때 찾으면 된다'], ['책상이나 서랍은','물건마다 제자리가 있어야 편하다','어디쯤 있는지만 알면 편하다']],
+    // 미리 그리기, 열어 두기
+    [['한 달 뒤의 연휴를 생각하면','무엇을 할지 벌써 그려 두었다','그때 마음에 맡겨 두고 싶다'], ['새해가 되면','한 해 동안 이룰 것을 정해 본다','어떤 해가 될지 열어 둔다'], ['오래 살 집을 떠올리면','몇 년 뒤까지 미리 그려 본다','살다 보면 길이 보인다고 여긴다']],
+    // 일찍 시작하기, 막판에 몰입하기
+    [['한 달 뒤까지 낼 글이 있으면','첫 주부터 조금씩 써 둔다','날짜가 가까워져야 술술 써진다'], ['기차를 타러 갈 때','넉넉히 가서 기다리는 게 편하다','시간에 딱 맞춰 가는 게 편하다'], ['친구 생일 선물은','한참 전에 골라 둔다','날이 다가와야 좋은 생각이 난다']],
+    // 정해진 하루, 즉흥적인 하루
+    [['친구가 지금 당장 나오라고 부르면','미리 말해 주었으면 싶다','갑작스러워서 더 신난다'], ['더 살맛 나는 하루하루는','비슷한 시간에 비슷하게 흘러가는 날들','날마다 다르게 흘러가는 날들'], ['여행지에서 저녁을 먹을 때','미리 정해 둔 식당으로 간다','걷다가 끌리는 식당으로 들어간다']],
+    // 차례대로, 부딪치며
+    [['조립할 가구가 도착하면','설명서를 끝까지 읽고 시작한다','일단 맞춰 보며 알아 간다'], ['집안일이 여러 가지 쌓이면','순서를 정해 하나씩 끝낸다','손에 잡히는 것부터 오가며 한다'], ['큰 청소를 시작하면','어디부터 할지 정하고 차례로 한다','하다가 눈에 들어오는 곳으로 옮겨 간다']]
+  ]
+};
+const AXES = ['EI', 'SN', 'TF', 'JP'];
+// 축을 번갈아 가며 묻는다. 앞의 스무 문항이 간단히, 예순 문항 모두가 자세히
+const QUESTIONS = [0, 1, 2].flatMap(n => [0, 1, 2, 3, 4].flatMap(f => AXES.map(axis => [...FACETS[axis][f][n], axis])));
 // 한 축이 정확히 반반일 때만 하나 더 묻는다. 이때는 ‘반반’을 고를 수 없다.
 const TIEBREAKS = [
   ['하루를 통째로 비울 수 있다면','사람들과 보내고 싶다','나 혼자 보내고 싶다','EI'],
   ['더 믿음이 가는 것은','직접 보고 겪은 것','문득 스치는 느낌','SN'],
-  ['꼭 하나만 고른다면','이치에 맞는 쪽을 고른다','마음이 가는 쪽을 고른다','TF'],
+  ['더 뿌듯한 날은','꼬인 문제를 풀어낸 날','누군가의 마음을 풀어 준 날','TF'],
   ['더 편안한 하루는','미리 정한 대로 흘러간 날','그때그때 정하며 흘러간 날','JP']
 ];
-const AXES = ['EI', 'SN', 'TF', 'JP'];
 const SCALE = ['왼쪽이 딱 나', '왼쪽에 조금 더 가깝다', '반반', '오른쪽에 조금 더 가깝다', '오른쪽이 딱 나'];
 // 글자마다 건네는 한마디: E/I, T/F는 위로, S/N, J/P는 조언
 const LETTERS = {
@@ -1016,13 +1058,13 @@ function finish() {
   save('tarot', { topic, mood, cards });
 }
 
-document.querySelectorAll('.spread').forEach(b => b.addEventListener('click', () => { count = Number(b.dataset.count); show('topic'); }));
+document.querySelectorAll('#intro .spread').forEach(b => b.addEventListener('click', () => { count = Number(b.dataset.count); show('topic'); }));
 document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => startDraw(b.dataset.topic)));
 
 // ───────── 화면 이동과 완료한 운세 ─────────
-const PHASES = ['home', 'saju', 'sajuResult', 'mbti', 'mbtiResult', 'intro', 'topic', 'draw', 'reading', 'total'];
-const AGAIN = { sajuResult: ['사주 다시 보기', () => show('saju')], mbtiResult: ['MBTI 다시 하기', startQuiz], reading: ['타로 다시 뽑기', () => show('intro')] };
-const FORTUNES = { saju: [() => show('saju'), showSaju], mbti: [startQuiz, showMbti], tarot: [() => show('intro'), showTarot] };
+const PHASES = ['home', 'saju', 'sajuResult', 'mbtiIntro', 'mbti', 'mbtiResult', 'intro', 'topic', 'draw', 'reading', 'total'];
+const AGAIN = { sajuResult: ['사주 다시 보기', () => show('saju')], mbtiResult: ['MBTI 다시 하기', () => show('mbtiIntro')], reading: ['타로 다시 뽑기', () => show('intro')] };
+const FORTUNES = { saju: [() => show('saju'), showSaju], mbti: [() => show('mbtiIntro'), showMbti], tarot: [() => show('intro'), showTarot] };
 
 // 완료한 결과. 새로고침해도 남고 탭을 닫으면 지워진다
 let results = {};
@@ -1061,6 +1103,7 @@ const SAJU_SOURCES = [
   '균형을 돕는 방향: 김한나(2026), 「명리학의 용신 추구 기제에 관한 고찰」, 동방문화와 사상 20.'
 ];
 const MBTI_SOURCES = [
+  '문항의 짜임: MBTI Step II가 공개한 네 축과 스무 갈래의 구성만 참고했습니다. 문항은 모두 새로 지었으며 정식 검사의 문항이 아닙니다.',
   '다섯 단계 답: Lingel 외(2024), Organizational Research Methods. 둘 중 하나만 고르게 할 때보다 여러 단계로 답할 때 결과가 더 안정적이었습니다.',
   '두 답의 짝짓기: Li 외(2025), Organizational Research Methods 28(2).',
   '유형과 함께 비율 보여 주기: Rajeswari 외(2025), International Journal of Social Science Research 2(3). 가운데에 가까운 사람은 다시 검사하면 유형이 바뀌기 쉽습니다.'
@@ -1183,17 +1226,17 @@ function showSaju() {
 }
 
 // ───────── MBTI 화면 ─────────
-let answers = [];
+let answers = [], asked = QUESTIONS; // asked: 이번에 묻는 문항
 // answers에는 앞 글자 쪽이면 +, 뒤 글자 쪽이면 -로 -2에서 2까지 담는다
-function startQuiz() { answers = []; renderQuestion(); show('mbti'); }
+function startQuiz(length) { answers = []; asked = QUESTIONS.slice(0, length); renderQuestion(); show('mbti'); }
 const axisSum = (axis, list) => list.reduce((sum, q, i) => q[3] === axis && i < answers.length ? sum + answers[i] : sum, 0);
-const quizList = () => answers.length < QUESTIONS.length ? QUESTIONS
-  : [...QUESTIONS, ...TIEBREAKS.filter(q => axisSum(q[3], QUESTIONS) === 0)];
+const quizList = () => answers.length < asked.length ? asked
+  : [...asked, ...TIEBREAKS.filter(q => axisSum(q[3], asked) === 0)];
 // 같은 축 안에서도, 이어지는 문항 사이에서도 좌우가 섞이게 한다
 const flipped = i => (Math.floor(i / 4) + i % 4) % 2 === 1;
 function renderQuestion() {
-  const i = answers.length, [q, a, b] = quizList()[i], extra = i >= QUESTIONS.length;
-  $('quizCount').textContent = extra ? '반반으로 나온 것이 있어 하나 더 여쭤봅니다' : `${i + 1} / ${QUESTIONS.length}`;
+  const i = answers.length, [q, a, b] = quizList()[i], extra = i >= asked.length;
+  $('quizCount').textContent = extra ? '반반으로 나온 것이 있어 하나 더 여쭤봅니다' : `${i + 1} / ${asked.length}`;
   $('quizTitle').textContent = q;
   $('quizA').textContent = flipped(i) ? b : a;
   $('quizB').textContent = flipped(i) ? a : b;
@@ -1209,10 +1252,10 @@ function answer(step) { // step: 왼쪽 끝 0에서 오른쪽 끝 4
   }
   const sums = AXES.map(axis => axisSum(axis, list));
   finishMbti(sums.map((sum, i) => AXES[i][sum > 0 ? 0 : 1]).join(''),
-    sums.map((sum, i) => Math.round(50 + sum / (2 * list.filter(q => q[3] === AXES[i]).length) * 50)));
+    sums.map((sum, i) => Math.round(50 + sum / (2 * list.filter(q => q[3] === AXES[i]).length) * 50)), asked.length);
 }
-// share: 축마다 앞 글자 쪽의 비율(%). 유형을 직접 고르면 없다
-function finishMbti(type, share = null) { results.mbtiShare = share; save('mbti', type); showMbti(); }
+// share: 축마다 앞 글자 쪽의 비율(%), length: 답한 문항 수. 유형을 직접 고르면 없다
+function finishMbti(type, share = null, length = 0) { results.mbtiShare = share; results.mbtiLength = length; save('mbti', type); showMbti(); }
 // 가운데에 가까운 축의 번호. 가장 가까운 것부터
 const nearAxes = share => (share || []).map((v, i) => [Math.abs(v - 50), i]).filter(([gap]) => gap <= 10).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
 const otherLetter = l => AXES.find(axis => axis.includes(l)).replace(l, '');
@@ -1225,6 +1268,7 @@ $('scale').replaceChildren(...SCALE.map((label, step) => {
   return b;
 }));
 $('quizBack').addEventListener('click', () => { answers.pop(); renderQuestion(); });
+document.querySelectorAll('#mbtiIntro .spread').forEach(b => b.addEventListener('click', () => startQuiz(Number(b.dataset.length))));
 $('types').replaceChildren(...Object.keys(TYPES).map(t => {
   const b = document.createElement('button');
   b.textContent = t;
@@ -1246,7 +1290,7 @@ function showMbti() {
       [comfort, LETTERS[type[0]], LETTERS[type[2]], ...near.slice(0, 1).map(i => nearLine(type[i]))],
       [advice, LETTERS[type[1]], LETTERS[type[3]]],
       [future, ...(neighbor ? [`당신 안에 함께 사는 ‘${TYPES[neighbor][0]}’의 마음도 깨어날 것입니다. ${TYPES[neighbor][3]}`] : [])])
-  ]) + `<p class="fine">${share ? '스무 문항으로 가볍게 살펴본 결과이며 ' : ''}정식 MBTI 검사는 아닙니다. 비율은 능력이 아니라 어느 쪽이 더 편한지를 나타냅니다.${neighbor ? ` 가운데에 가까운 글자가 있어 다시 하면 ${neighbor}로 나올 수도 있습니다.` : ''}</p>` + sources(MBTI_SOURCES);
+  ]) + `<p class="fine">${share ? `${results.mbtiLength === 60 ? '예순' : '스무'} 문항으로 살펴본 결과이며 ` : ''}정식 MBTI 검사는 아닙니다. 비율은 능력이 아니라 어느 쪽이 더 편한지를 나타냅니다.${neighbor ? ` 가운데에 가까운 글자가 있어 다시 하면 ${neighbor}로 나올 수도 있습니다.` : ''}</p>` + sources(MBTI_SOURCES);
   show('mbtiResult');
 }
 
