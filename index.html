@@ -133,16 +133,16 @@
   .types button:hover { background:var(--gold); color:#2c2038; }
 
   /* 타로 시작 화면 */
-  .spreads { display:flex; justify-content:center; gap:72px; margin-top:28px; --w:140px; }
-  .spread { display:grid; justify-items:center; gap:14px; }
-  .spread .pile { display:flex; align-items:center; }
-  .spread .pile i { width:var(--w); aspect-ratio:2/3; border-radius:6px; background:url(images/card-back.webp) center/cover; box-shadow:0 6px 16px #0007; transition:transform .3s; }
-  .spread .pile i + i { margin-left:calc(var(--w)*-.7); }
-  .spread:hover .pile i { transform:translateY(-6px); }
-  .spread:hover .pile i:first-child:not(:only-child) { transform:translate(-8px,-4px) rotate(-6deg); }
-  .spread:hover .pile i:last-child:not(:only-child) { transform:translate(8px,-4px) rotate(6deg); }
-  .spread b { font-size:1.1rem; }
-  .spread small { display:block; font-size:.875rem; color:var(--dim); }
+  .spreads { display:flex; justify-content:center; gap:clamp(24px,4vw,72px); margin-top:28px; --w:140px; }
+  .spreads button { display:grid; justify-items:center; gap:14px; }
+  .spreads button .pile { display:flex; align-items:center; }
+  .spreads button .pile i { width:var(--w); aspect-ratio:2/3; border-radius:6px; background:url(images/card-back.webp) center/cover; box-shadow:0 6px 16px #0007; transition:transform .3s; }
+  .spreads button .pile i + i { margin-left:calc(var(--w)*-.7); }
+  .spreads button:hover .pile i { transform:translateY(-6px); }
+  .spreads button:hover .pile i:first-child:not(:only-child) { transform:translate(-8px,-4px) rotate(-6deg); }
+  .spreads button:hover .pile i:last-child:not(:only-child) { transform:translate(8px,-4px) rotate(6deg); }
+  .spreads button b { font-size:1.1rem; }
+  .spreads button small { display:block; font-size:.875rem; color:var(--dim); }
 
   /* 주제 고르기 */
   .topics { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:32px; }
@@ -235,6 +235,16 @@
   .again:hover { background:var(--gold); color:#2c2038; }
   .fine { margin-top:18px; font-size:.875rem; color:var(--dim); }
 
+  /* 두 사람의 궁합 */
+  #match .moods { margin:0; }
+  .duo { margin:32px auto 0; max-width:520px; }
+  .duo > h3 { margin:0 0 12px; font-size:1.2rem; color:var(--gold); }
+  .duo .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  .duo .card { max-width:180px; }
+  .duo > div > .slot:only-child { margin:0 auto; }
+  .duo .pos { overflow-wrap:anywhere; }
+  .duo .tie { margin-top:16px; padding:14px 18px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43b3; animation:rise .6s .6s backwards; }
+
   /* 여는 영상 (PC와 휴대폰). closed: 기다리는 동안, playing: 재생 중, revealed: 끝나기 직전 제목이 나타남 */
   #intro-video, #skip { display:none; }
   @media (min-width:1001px), (max-width:560px) {
@@ -300,8 +310,8 @@
     h2 { font-size:1.25rem; }
     main > section > header { max-width:210px; }
     .picks { flex-wrap:wrap; gap:14px; margin-top:18px; --w:min(38vw,19vh); }
-    .spreads { flex-direction:column; align-items:center; gap:18px; margin-top:20px; --w:clamp(92px,14.5vh,150px); }
-    .spread { gap:10px; }
+    .spreads { flex-direction:column; align-items:center; gap:16px; margin-top:20px; --w:clamp(64px,9vh,120px); }
+    .spreads button { gap:10px; }
     .topics { grid-template-columns:repeat(2,1fr); gap:16px; margin:16px auto 0; width:min(100%,38vh,340px); }
     .fan { margin-top:8px; --w:min(116px,30vw); --n:8; }
     .row + .row { margin-top:-14px; }
@@ -455,7 +465,9 @@
     <div class="spreads">
       <button class="spread" data-count="1"><span class="pile"><i></i></span><span><b>오늘의 카드</b><small>한 장</small></span></button>
       <button class="spread" data-count="3"><span class="pile"><i></i><i></i><i></i></span><span><b>과거, 현재, 미래</b><small>세 장</small></span></button>
+      <button id="toMatch"><span class="pile"><i></i><i></i></span><span><b>두 사람의 궁합</b><small>각자 세 장, 함께 한 장</small></span></button>
     </div>
+    <button class="again" id="lastMatch" hidden>지난 궁합 다시 보기</button>
   </section>
 
   <section id="topic" hidden>
@@ -494,6 +506,45 @@
     <div class="closing" id="closing" hidden>
       <div id="summary"></div>
       <p class="fine">타로는 재미로 즐겨 주세요. 중요한 결정은 직접 판단하시는 것이 좋습니다.</p>
+    </div>
+  </section>
+
+  <section id="match" hidden>
+    <header>
+      <h2 tabindex="-1">누구와 함께 오셨나요?</h2>
+      <p>두 분이 번갈아 카드를 고릅니다.</p>
+    </header>
+    <form class="form" id="matchForm">
+      <div class="fields">
+        <fieldset class="moods">
+          <legend>두 분은 어떤 사이인가요?</legend>
+          <label><input type="radio" name="bond" value="friend"><span>친구</span></label>
+          <label><input type="radio" name="bond" value="love" checked><span>연인</span></label>
+        </fieldset>
+        <label>먼저 고를 분 (선택)<input id="matchA" autocomplete="off" maxlength="8" placeholder="이름이나 별명"></label>
+        <label>다음에 고를 분 (선택)<input id="matchB" autocomplete="off" maxlength="8" placeholder="이름이나 별명"></label>
+      </div>
+      <button class="again go">카드 펼치기</button>
+    </form>
+  </section>
+
+  <section id="pass" hidden>
+    <header>
+      <h2 tabindex="-1" id="passTitle"></h2>
+      <p id="passHint"></p>
+    </header>
+    <button class="again" id="passGo">카드 고르기</button>
+  </section>
+
+  <section id="matchReading" hidden>
+    <header>
+      <h2 tabindex="-1" id="matchTitle"></h2>
+      <p class="dim" id="matchHint"></p>
+    </header>
+    <div id="matchCards"></div>
+    <div class="closing" id="matchClosing" hidden>
+      <div id="matchSummary"></div>
+      <p class="fine">타로는 재미로 즐겨 주세요. 두 분의 사이는 카드가 아니라 두 분이 만들어 갑니다.</p>
     </div>
   </section>
 
@@ -1033,7 +1084,7 @@ const SCENE_AXIS = { all: 0, money: 1, love: 2, work: 3 };
 const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
 
 const $ = id => document.getElementById(id);
-let count = 1, topic = 'all', deck = [], picked = [], opened = 0, locked = false, drawTimer;
+let count = 1, topic = 'all', deck = [], picked = [], opened = 0, locked = false, drawTimer, drawHints = null, afterDraw;
 
 const random = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
@@ -1048,7 +1099,7 @@ function shuffle() {
 function show(phase) {
   clearTimeout(drawTimer);
   document.body.dataset.phase = phase;
-  document.body.classList.toggle('long', ['sajuResult', 'mbtiResult', 'reading', 'total'].includes(phase));
+  document.body.classList.toggle('long', ['sajuResult', 'mbtiResult', 'reading', 'total', 'matchReading'].includes(phase));
   document.body.classList.remove('opening');
   PHASES.forEach(id => { $(id).hidden = id !== phase; });
   $('nav').hidden = phase === 'home';
@@ -1059,12 +1110,18 @@ function show(phase) {
 }
 
 function startDraw(key) {
-  const n = count;
-  topic = key; picked = []; locked = false;
+  topic = key;
   shuffle();
-  $('drawTitle').textContent = n === 1 ? '마음이 가는 카드를 한 장 고르세요' : '마음이 가는 카드를 세 장 고르세요';
+  layFan(count === 1 ? '마음이 가는 카드를 한 장 고르세요' : '마음이 가는 카드를 세 장 고르세요', startReading);
+}
+
+// deck에 남은 카드를 펼치고, count장을 고르면 done을 부른다. hints: 고른 장수마다 보여 줄 안내
+function layFan(title, done, hints = null) {
+  picked = []; locked = false; afterDraw = done; drawHints = hints;
+  $('drawTitle').textContent = title;
   updateCount();
-  const perRow = matchMedia('(max-width:560px)').matches ? [8, 7, 7] : [11, 11];
+  const rows = matchMedia('(max-width:560px)').matches ? 3 : 2;
+  const perRow = Array.from({ length: rows }, (_, r) => Math.ceil((deck.length - r) / rows));
   $('fan').replaceChildren(...perRow.map((len, r) => {
     const first = perRow.slice(0, r).reduce((a, b) => a + b, 0);
     const row = document.createElement('div');
@@ -1084,7 +1141,7 @@ function startDraw(key) {
 }
 
 function updateCount() {
-  $('drawCount').textContent = count === 1 ? '22장이 잘 섞여 있습니다.' : `${count}장 중 ${picked.length}장 골랐습니다.`;
+  $('drawCount').textContent = drawHints ? drawHints[Math.min(picked.length, count - 1)] : count === 1 ? '22장이 잘 섞여 있습니다.' : `${count}장 중 ${picked.length}장 골랐습니다.`;
 }
 
 function pick(i, button) {
@@ -1095,7 +1152,7 @@ function pick(i, button) {
   updateCount();
   if (picked.length === count) {
     locked = true;
-    drawTimer = setTimeout(startReading, 700);
+    drawTimer = setTimeout(afterDraw, 700);
   }
 }
 
@@ -1107,15 +1164,19 @@ function startReading() {
   $('readHint').textContent = '카드를 눌러 뒤집으세요.';
   $('closing').hidden = true;
   $('cards').className = count === 1 ? 'cards one' : 'cards';
-  $('cards').replaceChildren(...picked.map((p, n) => makeSlot(deck[p], labels[n], count === 1 ? 'today' : ['past', 'present', 'future'][n])));
+  $('cards').replaceChildren(...picked.map((p, n) => {
+    const { id, rev } = deck[p], position = count === 1 ? 'today' : ['past', 'present', 'future'][n];
+    return makeSlot(deck[p], labels[n], count > 1 && labels[n], () => interpret(id, rev, position, topic), () => { if (++opened === count) finish(); });
+  }));
   show('reading');
 }
 
-function makeSlot({ id, rev }, label, position) {
+// 눌러서 뒤집는 카드 한 장. pos: 카드 위에 적을 말, linesOf: 뒤집은 뒤 보여 줄 문단들, onOpen: 뒤집힌 뒤 할 일
+function makeSlot({ id, rev }, label, pos, linesOf, onOpen) {
   const [ko, en] = CARDS[id];
   const slot = document.createElement('div');
   slot.className = 'slot';
-  slot.innerHTML = `${count > 1 ? `<p class="pos">${label}</p>` : ''}
+  slot.innerHTML = `${pos ? `<p class="pos">${pos}</p>` : ''}
     <button class="card" aria-label="${label} 카드 뒤집기"><span class="inner">
       <span class="face back"></span>
       <span class="face front${rev ? ' rev' : ''}"><span class="art c${id}"></span><span class="plate">${ROMAN[id]}</span></span>
@@ -1126,8 +1187,8 @@ function makeSlot({ id, rev }, label, position) {
     if (card.classList.contains('open')) return;
     card.classList.add('open');
     card.setAttribute('aria-label', `${ko} ${rev ? '역방향' : '정방향'}`);
-    slot.lastElementChild.innerHTML = `<div class="read"><h3>${ko}</h3><small>${en}, ${rev ? '역방향' : '정방향'}</small>${interpret(id, rev, position, topic).map(s => `<p>${s}</p>`).join('')}</div>`;
-    if (++opened === count) finish();
+    slot.lastElementChild.innerHTML = `<div class="read"><h3>${ko}</h3><small>${en}, ${rev ? '역방향' : '정방향'}</small>${linesOf().map(s => `<p>${s}</p>`).join('')}</div>`;
+    onOpen();
   });
   return slot;
 }
@@ -1172,6 +1233,7 @@ function renderHome() {
   });
   $('homeHint').textContent = left === 3 ? '마음이 가는 카드를 고르세요.' : left ? `${left === 2 ? '두 가지' : '한 가지'}를 더 보면 종합 풀이가 열립니다.` : '세 가지 풀이가 모두 모였습니다.';
   $('toTotal').hidden = left > 0;
+  $('lastMatch').hidden = !results.match;
 }
 
 // 첫 화면의 카드 세 장: 뒷면으로 나타났다가 차례로 뒤집힌다
@@ -1488,6 +1550,212 @@ function showTarot() {
   startReading();
   $('cards').querySelectorAll('.card').forEach(c => c.click());
 }
+
+// ───────── 두 사람의 궁합 ─────────
+// 각자 세 장(마음, 바라는 것, 줄 수 있는 것)과 함께 고른 한 장. 점수를 매기지 않고 두 사람에게 건네는 말로 푼다.
+// 카드별 [정방향, 역방향]: [마음, 바라는 것, 줄 수 있는 것, 함께 고른 카드의 조언, 함께 고른 카드의 예지]. 순서는 CARDS와 같다.
+const MATCH = [
+  [['함께라면 어디든 가 볼 수 있을 것 같은 설렘을 품고 있습니다.','함께 떠나는 가벼운 모험','다시 웃게 하는 천진함','해 본 적 없는 일을 하나 골라 두 분이 함께 서툴러 보세요.','두 분 앞에 새 길이 열릴 것입니다. 그 길에서 함께 웃은 일이 오래 남습니다.'],
+   ['빨리 가까워지고 싶어 마음이 앞서 달려가곤 했습니다.','서둘러도 나무라지 않는 너그러움','꾸밈없이 솔직한 마음','큰 약속은 잠시 미루고 이번 주에 지킬 작은 약속 하나만 하세요.','급하던 걸음이 나란해질 것입니다. 천천히 걸은 덕분에 서로를 더 잘 보게 됩니다.']],
+  [['잘 보이고 싶고, 무엇이든 해 주고 싶은 마음입니다.','내 노력을 알아보는 눈길','생각을 바로 현실로 옮기는 솜씨','말로만 하던 계획을 오늘 하나 정해 날짜까지 적어 두세요.','두 분이 힘을 합친 일이 눈앞에 모습을 드러낼 것입니다.'],
+   ['하고 싶은 말은 많은데 자꾸 다르게 전해져 답답했습니다.','서툰 말 뒤의 진심을 읽어 주는 마음','애써 준비한 작은 정성','멋진 말을 찾지 말고 있는 그대로 한마디만 건네세요.','엇갈리던 말이 제 뜻을 찾을 것입니다. 오해 하나가 웃음으로 풀립니다.']],
+  [['겉으로 드러내지 않아도 깊이 헤아리고 있습니다.','말하지 않아도 알아주는 고요한 이해','비밀을 지켜 주는 깊은 속','침묵을 서둘러 채우지 말고 나란히 앉아 있는 시간을 가져 보세요.','말로 하지 않던 마음이 저절로 닿을 것입니다. 눈빛만으로 통하는 날이 옵니다.'],
+   ['마음에 걸리는 것이 있어도 혼자 삼켜 왔습니다.','먼저 물어봐 주는 다정함','작은 변화도 알아채는 섬세함','괜찮다는 말 뒤에 남은 것이 있는지 조용히 한 번 더 물어봐 주세요.','감추어 둔 이야기가 편안히 나올 것입니다. 듣고 나면 서로가 한결 가까워집니다.']],
+  [['곁에서 돌보고 키워 주고 싶은 넉넉한 마음입니다.','함께 누리는 편안하고 다정한 시간','아낌없이 품어 주는 따뜻함','맛있는 것을 나누어 먹으며 고마웠던 일을 하나씩 말해 주세요.','두 분이 가꾼 것이 풍성하게 자랄 것입니다. 곁에 사람과 웃음이 모입니다.'],
+   ['챙겨 주느라 정작 내 마음은 많이 지쳐 있었습니다.','먼저 나를 돌봐 주는 손길','힘든 날을 알아보는 따뜻한 눈','누가 더 많이 주었는지 헤아리지 말고 오늘은 둘 다 쉬세요.','비어 있던 마음이 다시 차오를 것입니다. 이번에는 서로가 서로를 돌보게 됩니다.']],
+  [['끝까지 지켜 주고 싶은 든든한 마음입니다.','흔들리지 않는 믿음','기댈 수 있는 단단한 어깨','둘 사이에 꼭 지킬 약속을 하나만 정하고 서로 지켜 주세요.','두 분 사이에 쉽게 흔들리지 않는 자리가 생길 것입니다.'],
+   ['지키고 싶은 마음이 커서 나도 모르게 힘이 들어갔습니다.','내 뜻도 존중받는다는 느낌','어려울 때 앞장서는 책임감','이기고 지는 이야기가 되려 할 때 먼저 한 걸음 물러서 주세요.','굳어 있던 분위기가 풀릴 것입니다. 먼저 웃은 쪽 덕분에 둘 다 편안해집니다.']],
+  [['오래 두고 볼 귀한 사이로 여기고 있습니다.','진지하게 약속하는 마음','길을 잃을 때 건네는 바른 조언','서로에게 배우고 싶은 점을 하나씩 말해 주세요.','두 분을 아끼는 좋은 어른이나 벗을 만날 것입니다. 그 응원이 큰 힘이 됩니다.'],
+   ['남들처럼 하지 않아도 괜찮을지 고민해 왔습니다.','우리만의 방식을 믿어 주는 마음','틀에 가두지 않는 자유로움','남의 눈이 아니라 두 분이 편한 방식을 하나 정해 보세요.','두 분만의 방식이 단단히 자리 잡을 것입니다. 곧 남들도 부러워하게 됩니다.']],
+  [['마음이 저절로 향하고, 곁에 있으면 내가 더 좋아집니다.','있는 그대로 선택받는 기쁨','숨김없이 기울어 주는 마음','당연하게 여겨 온 마음을 오늘은 소리 내어 말해 주세요.','서로를 다시 한번 고르게 되는 날이 올 것입니다. 그날 마음이 더 깊어집니다.'],
+   ['가까이 있으면서도 멀게 느껴져 쓸쓸한 날이 있었습니다.','어긋난 마음을 다시 맞추는 대화','먼저 다가서는 용기','서로 바라는 것을 짐작하지 말고 하나씩 묻고 답해 보세요.','어긋났던 자리가 다시 맞춰질 것입니다. 솔직한 한마디가 두 분을 돌려세웁니다.']],
+  [['이 사이를 더 멀리 데려가고 싶은 힘찬 마음입니다.','같은 곳을 향해 달리는 마음','망설일 때 손을 끌어 주는 힘','함께 닿고 싶은 곳을 하나 정하고 오늘 첫걸음을 떼어 보세요.','멈춰 있던 일이 빠르게 풀릴 것입니다. 두 분은 바라던 곳에 나란히 닿습니다.'],
+   ['어디로 가는지 몰라 마음만 바쁘게 움직였습니다.','잠시 멈추어 기다려 주는 여유','포기하지 않는 끈기','누가 앞서는지 따지지 말고 어디로 가고 싶은지부터 이야기하세요.','돌아가는 듯한 길에서 더 좋은 풍경을 만날 것입니다. 두 걸음이 다시 맞아 갑니다.']],
+  [['소리 내지 않고 오래 참으며 아껴 왔습니다.','약한 모습까지 안아 주는 품','거친 날도 다독이는 부드러운 힘','고쳐 주려 하지 말고 먼저 다독여 주세요.','어려운 고비를 다정함으로 넘을 것입니다. 지나고 나면 믿음이 한 뼘 자라 있습니다.'],
+   ['내가 충분한 사람인지 자꾸 작아지곤 했습니다.','잘하고 있다는 따뜻한 한마디','같은 아픔을 아는 깊은 공감','서로의 좋은 점을 하나씩, 아끼지 말고 말해 주세요.','움츠렸던 마음이 서로 덕분에 펴질 것입니다. 작은 칭찬 하나가 시작입니다.']],
+  [['조용히 거리를 두고도 진심으로 생각하고 있습니다.','혼자 있는 시간까지 믿어 주는 마음','깊이 생각하고 건네는 한마디','서로 혼자 있을 시간을 선물하고, 다녀온 이야기를 들려주세요.','떨어져 있던 시간이 그리움이 되어 돌아올 것입니다. 다시 만난 자리가 더 깊어집니다.'],
+   ['짐이 될까 봐 힘들다는 말을 삼켜 왔습니다.','먼저 문을 두드려 주는 사람','외로움을 알아보는 마음','오늘은 짧은 안부라도 먼저 보내 주세요. 기다리던 말일 수 있습니다.','닫혀 있던 문이 열릴 것입니다. 나누는 순간 짐이 절반이 됩니다.']],
+  [['이 만남이 우연만은 아니라고 느끼고 있습니다.','함께 맞이하는 새로운 바람','달라지는 날에도 곁을 지키는 유연함','계획에 없던 만남이나 외출을 한 번 받아들여 보세요.','뜻밖의 일이 두 분을 더 가까이 묶어 줄 것입니다.'],
+   ['같은 자리에서 되풀이되는 일에 조금 지쳐 있었습니다.','이번에는 다를 거라는 희망','때를 기다릴 줄 아는 느긋함','늘 같은 데서 부딪힌다면 이번에는 시간이나 장소를 바꾸어 이야기하세요.','되풀이되던 고리가 풀릴 것입니다. 작은 변화 하나가 흐름을 돌립니다.']],
+  [['공평하고 떳떳하게 마주하고 싶은 마음입니다.','주고받는 마음의 고른 무게','어느 때나 솔직하고 공정한 태도','서로 맡은 몫을 한번 나란히 놓고, 고마운 것부터 말해 주세요.','미뤄 둔 일이 모두가 고개를 끄덕이는 쪽으로 정리될 것입니다.'],
+   ['혼자만 애쓰는 것 같아 서운한 날이 있었습니다.','서운함을 알아주는 한마디','잘못을 인정할 줄 아는 용기','탓하는 말 대신 부탁하는 말로 바꾸어 건네세요.','기울었던 저울이 천천히 돌아올 것입니다. 묵은 서운함이 가벼워집니다.']],
+  [['상대의 자리에서 바라보려고 오래 애써 왔습니다.','재촉하지 않고 기다려 주는 시간','다른 눈으로 봐 주는 너그러움','오늘 하루만 서로의 자리를 바꾸어 생각해 보세요.','멈춘 것 같던 사이에 새로운 문이 열릴 것입니다. 기다린 까닭을 알게 됩니다.'],
+   ['참으면 알아줄 거라 믿으며 기다려 왔습니다.','기다림에 대한 분명한 대답','이제는 참지 않고 꺼내는 진심','참고 있던 것을 하나만, 다정한 목소리로 꺼내 보세요.','오래 매여 있던 기다림이 끝날 것입니다. 두 분 모두 홀가분해집니다.']],
+  [['예전과는 다른 사이가 되고 싶은 마음입니다.','지난 일을 내려놓은 새 마음','묵은 것을 털어 내는 용기','지난 다툼 하나를 이제 끝난 일로 하자고 서로 말해 주세요.','한 시절이 저물고 새로운 시절이 열릴 것입니다. 달라진 모습이 서로를 더 편하게 합니다.'],
+   ['달라져야 하는 줄 알면서도 놓기가 어려웠습니다.','천천히 변해도 된다는 허락','쉽게 돌아서지 않는 깊은 정','옛 모습에 매이지 말고 요즘의 서로가 어떤지 물어보세요.','미뤄 온 정리를 마치고 나면 두 분 사이에 새 공기가 들 것입니다.']],
+  [['서두르지 않고 알맞은 온도로 다가가고 있습니다.','잔잔하고 오래가는 편안함','둘 사이를 부드럽게 이어 주는 손길','조금씩 양보한 가운데 자리를 함께 찾아보세요.','서로 다른 두 빛깔이 곱게 섞일 것입니다. 곁에 있는 것만으로 쉬게 됩니다.'],
+   ['너무 뜨겁거나 너무 차가워질까 조심스러웠습니다.','무리하지 않아도 되는 사이','넘칠 때 멈출 줄 아는 마음','만남도 연락도 조금 덜어 내어 숨 쉴 틈을 만들어 보세요.','들쭉날쭉하던 온도가 고르게 맞춰질 것입니다. 편안한 날이 이어집니다.']],
+  [['강하게 끌리는 만큼 잃을까 봐 두려운 마음도 있습니다.','불안하지 않게 해 주는 확신','뜨겁게 몰두하는 마음','붙잡고 싶을 때일수록 상대가 숨 쉴 자리를 남겨 주세요.','두려움에 쥐었던 손이 편안해질 것입니다. 놓아도 떠나지 않는다는 것을 알게 됩니다.'],
+   ['매여 있던 마음에서 풀려나 이제 편안히 마주하고 있습니다.','서로를 옥죄지 않는 자유','집착을 내려놓은 가벼운 마음','서로의 하루를 다 알지 않아도 괜찮다고 말해 주세요.','둘 사이를 누르던 것이 가벼워질 것입니다. 자유로울수록 더 자주 찾게 됩니다.']],
+  [['갑작스러운 일들에 놀라 마음이 아직 떨리고 있습니다.','놀란 마음을 붙들어 주는 손','꾸밈을 걷어 낸 진짜 모습','급히 결론 내지 말고 먼저 서로 놀란 마음부터 물어봐 주세요.','한 차례 바람이 지나도 두 분의 바닥은 남을 것입니다. 그 자리에 더 튼튼한 것을 세우게 됩니다.'],
+   ['무언가 달라질까 조마조마하면서 지켜보고 있었습니다.','미리 말해 주는 솔직함','위태로운 순간에도 버텨 주는 마음','덮어 둔 작은 불편을 오늘 가볍게 꺼내 보세요. 작을 때 꺼내면 덜 아픕니다.','걱정하던 일이 생각보다 조용히 지나갈 것입니다. 먼저 나눈 말이 두 분을 지킵니다.']],
+  [['이 사이에 맑은 희망을 걸고 있습니다.','함께 꿈꾸는 앞날','어두운 날에도 비춰 주는 희망','다음 해에 함께 하고 싶은 일을 하나씩 말해 보세요.','오래 바라던 일에 빛이 들 것입니다. 두 분은 같은 별을 보며 걷게 됩니다.'],
+   ['기대했다가 다칠까 봐 마음을 조금 접어 두었습니다.','다시 기대해도 된다는 믿음','조용히 곁을 지키는 마음','처음 서로가 좋았던 순간을 떠올려 이야기해 보세요.','식은 줄 알았던 마음에 불씨가 살아날 것입니다. 작은 추억에서 시작됩니다.']],
+  [['상대의 속마음을 알 수 없어 밤이 길었습니다.','헷갈리지 않는 분명한 말','보이지 않는 마음까지 느끼는 감성','혼자 상상하지 말고 궁금한 것 하나만 직접 물어보세요.','안개가 천천히 걷힐 것입니다. 걱정하던 것이 그림자였음을 함께 웃으며 알게 됩니다.'],
+   ['헷갈리던 마음이 조금씩 또렷해지고 있습니다.','숨김없이 터놓는 이야기','불안을 함께 건너 본 경험','오해가 풀린 일은 다시 꺼내지 말고 고맙다고만 말해 주세요.','흐릿하던 사이가 맑아질 것입니다. 이제 서로를 있는 그대로 보게 됩니다.']],
+  [['생각만 해도 환해지는 기쁜 마음입니다.','거리낌 없이 함께 웃는 날','주위까지 밝히는 환한 웃음','좋아하는 마음을 숨기지 말고 환하게 드러내세요.','함께 크게 웃을 일이 찾아올 것입니다. 그 기쁨이 두 분 사이를 오래 데워 줍니다.'],
+   ['좋으면서도 이 기쁨이 사라질까 조심하고 있습니다.','마음 놓고 기뻐해도 되는 시간','작은 것에도 고마워하는 마음','거창한 날을 기다리지 말고 오늘의 작은 즐거움을 함께 챙기세요.','구름 사이로 볕이 들 것입니다. 평범한 하루가 가장 따뜻한 날로 남습니다.']],
+  [['이 사이가 내 안의 무언가를 깨우고 있습니다.','진심에 응답해 주는 마음','지난 일을 용서하는 넓은 마음','미뤄 둔 대답이 있다면 이제 서로에게 들려주세요.','다시 이어지는 소식이나 새로운 부름이 올 것입니다. 두 분은 기쁘게 대답하게 됩니다.'],
+   ['지난 일이 미안해 스스로를 탓하고 있었습니다.','괜찮다는 용서의 말','잘못을 되풀이하지 않으려는 마음','그때는 미안했다고, 이제는 괜찮다고 서로 한 번씩 말해 주세요.','오래된 미안함이 풀릴 것입니다. 용서한 쪽도 받은 쪽도 함께 가벼워집니다.']],
+  [['이 사람과 함께여서 채워졌다고 느끼고 있습니다.','끝까지 함께 이루는 기쁨','있는 그대로 충분하다는 믿음','여기까지 함께 온 것을 작게라도 축하하세요.','함께 시작한 일이 아름답게 맺어질 것입니다. 두 분 앞에 더 넓은 세상이 열립니다.'],
+   ['거의 다 온 것 같은데 하지 못한 말이 남아 있습니다.','마지막까지 놓지 않는 손','모자란 것을 함께 채우는 끈기','다 하지 못한 이야기 하나를 이번에는 끝까지 나누어 보세요.','비어 있던 마지막 조각이 채워질 것입니다. 조금 늦어도 두 분은 닿습니다.']]
+];
+// 두 카드의 원소가 어울리는 모양. 0 닮음, 1 북돋움, 2 조금 다름, 3 정반대
+const tieOf = (a, b) => {
+  const x = LENS[a.id][0], y = LENS[b.id][0], has = pair => pair.includes(x) && pair.includes(y);
+  return x === y ? 0 : [['불','공기'],['물','흙']].some(has) ? 1 : [['불','물'],['공기','흙']].some(has) ? 3 : 2;
+};
+// 아래 문장에서 a, b는 부르는 말이다. '님'이나 '분'으로 끝나므로 조사는 늘 받침 있는 쪽이다
+const PLACES = [
+  ['서로를 향한 마음', (a, b, x, y) => heavy(x) && heavy(y) ? '두 분 모두 말하지 못한 고단함이 있었습니다. 누구의 탓도 아니니 오늘은 서로를 쉬게 해 주세요.'
+    : heavy(x) || heavy(y) ? `지금은 ${heavy(x) ? a : b}의 마음이 조금 더 무겁습니다. ${heavy(x) ? b : a}이 말없이 곁에 앉아 주는 것만으로 힘이 됩니다.`
+    : '두 마음이 같은 볕을 쬐고 있습니다. 지금의 편안함을 믿어도 됩니다.'],
+  ['바라는 것', (a, b, x, y) => [
+    '바라는 것이 서로 닮았습니다. 말하지 않아도 알 것 같을 때, 그래도 한 번 더 말해 주세요.',
+    '한 사람의 바람이 다른 사람의 바람을 키워 줍니다. 함께 바라도 괜찮습니다.',
+    '바라는 것이 조금 다릅니다. 하나씩 번갈아 들어주면 둘 다 서운하지 않습니다.',
+    '바라는 것이 많이 달라 보여도 틀린 사람은 없습니다. 오늘은 한 사람이, 다음에는 다른 사람이 먼저 바라면 됩니다.'][tieOf(x, y)]],
+  ['줄 수 있는 것', (a, b, x, y) => heavy(x) && heavy(y) ? '둘 다 지쳐 있어도 건넬 것이 남아 있습니다. 작은 것부터 주고받아도 충분합니다.'
+    : heavy(x) || heavy(y) ? `${heavy(x) ? a : b}이 건네는 것은 작아 보여도 애써 꺼낸 마음입니다. 고맙다고 꼭 말해 주세요.`
+    : '두 분 모두 줄 것이 넉넉합니다. 아끼지 말고 오늘 바로 건네세요.']
+];
+// 두 마음의 원소가 어울리는 모양에 따른 위로
+const TIES = [
+  '두 분은 마음의 결이 닮았습니다. 그래서 쉽게 통했고, 같은 데서 함께 아파하기도 하셨을 것입니다.',
+  '두 분은 서로를 살아나게 하는 사이입니다. 한 사람이 지친 날에도 다른 한 사람의 온기가 남아 있었습니다.',
+  '두 분은 닮은 듯 달라 가끔 고개를 갸웃하셨을 것입니다. 그 다름이 두 분을 지루하지 않게 해 주었습니다.',
+  '두 분은 참 다릅니다. 그래서 힘든 날도 있었겠지만, 다른 채로 곁에 머문 것이 이미 큰 마음입니다.'
+];
+// 주는 사람(a)의 셋째 카드가 받는 사람(b)의 둘째 카드에 닿는 모양. 방향마다 다른 문장을 쓴다
+const cite = (word, withFinal, without) => `‘${word}’${josa(word, withFinal, without).slice(word.length)}`;
+const REACH = [
+  [(a, b, give, want) => `${b}은 ${cite(want, '을', '를')} 바라고, ${a}에게는 ${cite(give, '이', '가')} 있습니다. 두 마음은 결이 같으니 망설이지 말고 건네세요.`,
+   (a, b, give, want) => `${a}은 ${b}이 왜 ${cite(want, '을', '를')} 바라는지 누구보다 잘 압니다. ${cite(give, '을', '를')} 있는 그대로 보여 주세요.`],
+  [(a, b, give, want) => `${a}의 ${cite(give, '은', '는')} ${b}이 바라는 ${cite(want, '을', '를')} 키워 줍니다. 자주, 조금씩 건네세요.`,
+   (a, b, give, want) => `${b}이 ${cite(want, '을', '를')} 바랄 때, ${a}의 ${cite(give, '이', '가')} 힘이 됩니다. 먼저 내밀어 보세요.`],
+  [(a, b, give, want) => `${b}은 ${cite(want, '을', '를')} 기다리고 있습니다. ${a}은 ${cite(give, '을', '를')} 건넬 때 한마디를 보태 주세요. 그러면 마음이 더 잘 닿습니다.`,
+   (a, b, give, want) => `${a}이 건네는 ${cite(give, '을', '를')} ${b}이 바로 알아채지 못할 수도 있습니다. ${cite(want, '을', '를')} 바라는 마음도 알고 있다고 함께 말해 주세요.`],
+  [(a, b, give, want) => `${a}이 줄 수 있는 것은 ‘${give}’, ${b}이 바라는 것은 ‘${want}’입니다. 모양은 달라도 아끼는 마음은 같으니, 어떻게 해 주면 좋을지 먼저 물어보세요.`,
+   (a, b, give, want) => `${b}이 ${cite(want, '을', '를')} 바랄 때 ${a}은 다 채워 주려 애쓰지 않아도 됩니다. ${cite(give, '만으로도', '만으로도')} 곁이 되어 줄 수 있습니다.`]
+];
+const BONDS = {
+  friend: {
+    title: '친구',
+    // 무거운 마음 카드의 수(0, 1, 2)에 따른 첫 위로
+    open: ['서로가 있어 웃을 일이 많았을 것입니다. 이런 벗을 만난 것은 두 분 모두의 복입니다.',
+      '한 사람이 힘든 때에도 이렇게 나란히 앉아 있습니다. 그것만으로 이미 좋은 벗입니다.',
+      '저마다의 자리에서 버티느라 많이 지치셨지요. 그런데도 서로를 찾아온 마음이 참 귀합니다.'],
+    // 함께 고른 카드가 [밝을 때, 무거울 때]의 조언
+    keep: ['바쁘다는 말 대신 다음에 만날 날을 지금 정해 두세요.','답을 주려 하지 말고 끝까지 들어 주세요. 벗에게는 그것이 가장 큰 선물입니다.'],
+    // 주는 것이 바라는 것에 잘 닿는 방향의 수(0, 1, 2)에 따른 예지
+    ahead: ['서로 다른 길을 걷다가도 중요한 날에는 꼭 곁에 있을 것입니다. 다른 만큼 서로의 세상을 넓혀 줍니다.',
+      '한쪽이 먼저 내민 손을 다른 쪽이 더 큰 마음으로 돌려주는 날이 올 것입니다.',
+      '세월이 흘러도 어제 만난 것처럼 웃을 것입니다. 두 분은 서로의 오랜 편이 됩니다.']
+  },
+  love: {
+    title: '연인',
+    open: ['서로를 바라보는 마음이 참 곱습니다. 지금 이 따뜻함을 의심하지 않아도 됩니다.',
+      '한 사람의 마음이 무거운 때에도 두 손은 이어져 있습니다. 사랑이 식은 것이 아니라 잠시 지친 것입니다.',
+      '사랑하면서도 많이 외로우셨을 것입니다. 그래도 함께 이 자리에 앉은 두 분의 마음을 믿어 주세요.'],
+    keep: ['고맙다는 말과 좋아한다는 말을 오늘 한 번씩 소리 내어 건네세요.','오늘은 옳고 그름을 가리지 말고 손부터 잡아 주세요. 이야기는 그다음에 해도 늦지 않습니다.'],
+    ahead: ['서로의 다름을 배우는 만큼 사랑도 깊어질 것입니다. 처음에는 낯설던 점이 나중에는 가장 그리운 점이 됩니다.',
+      '한 사람의 다정함이 다른 한 사람을 바꾸어 놓을 것입니다. 받은 마음은 곧 두 배로 돌아옵니다.',
+      '주는 마음과 바라는 마음이 자연스레 맞물릴 것입니다. 두 분은 서로에게 가장 편안한 집이 됩니다.']
+  }
+};
+
+const plain = text => text.replace(/[<>&"'`]/g, '').trim();
+const callOf = (name, order) => name ? `${name}님` : `${order} 번째 분`;
+let pair = null; // { bond, names: [첫째, 둘째], hands: [[카드 셋], [카드 셋]], shared: 카드 }
+
+const HAND_HINTS = ['첫 장은 상대를 향한 내 마음입니다.', '둘째 장은 내가 바라는 것입니다.', '셋째 장은 내가 줄 수 있는 것입니다.'];
+// 고른 카드를 deck에서 빼며 가져온다. 일곱 장이 서로 겹치지 않는다
+function takePicked() {
+  const cards = picked.map(i => deck[i]);
+  deck = deck.filter((_, i) => !picked.includes(i));
+  return cards;
+}
+function drawHand() {
+  const who = pair.names[pair.hands.length];
+  count = 3;
+  layFan(`${who}, 카드를 세 장 고르세요`, () => { pair.hands.push(takePicked()); passOn(); }, HAND_HINTS);
+}
+function drawShared() {
+  count = 1;
+  layFan('함께 한 장을 고르세요', () => {
+    [pair.shared] = takePicked();
+    save('match', pair);
+    showMatch();
+  }, ['두 사람을 이어 줄 카드입니다.']);
+}
+function passOn() {
+  const both = pair.hands.length === 2;
+  $('passTitle').textContent = both ? '마지막 한 장은 함께 고르세요' : `이제 ${pair.names[1]} 차례입니다`;
+  $('passHint').textContent = both ? '두 분의 마음이 같이 가는 카드를 찾아보세요.' : '고른 카드는 덮어 두었습니다. 자리를 넘겨주세요.';
+  $('passGo').onclick = both ? drawShared : drawHand;
+  show('pass');
+}
+
+function showMatch(openAll = false) {
+  pair = results.match;
+  const { bond, names, hands, shared } = pair;
+  let left = 7;
+  const opened = () => { if (--left === 0) finishMatch(); };
+  const block = (title, slots, tie) => {
+    const box = document.createElement('div'), row = document.createElement('div');
+    box.className = 'duo';
+    box.innerHTML = `<h3>${title}</h3>`;
+    row.className = slots.length > 1 ? 'pair' : '';
+    row.append(...slots);
+    box.append(row);
+    if (tie) box.insertAdjacentHTML('beforeend', `<div aria-live="polite" data-tie></div>`);
+    return box;
+  };
+  const linesOf = (c, place) => {
+    const text = MATCH[c.id][c.rev ? 1 : 0][place];
+    return [place === 1 ? `${josa(text, '을', '를')} 바라고 있습니다.` : place === 2 ? `${josa(text, '을', '를')} 건넬 수 있습니다.` : text];
+  };
+  $('matchTitle').textContent = `${BONDS[bond].title}, 두 사람의 궁합`;
+  $('matchHint').textContent = '각자 자기 카드를 눌러 뒤집으세요.';
+  $('matchClosing').hidden = true;
+  $('matchCards').replaceChildren(...PLACES.map(([title, tieLine], place) => {
+    let closed = 2;
+    const box = block(title, names.map((who, n) => makeSlot(hands[n][place], `${who}, ${title}`, who, () => linesOf(hands[n][place], place), () => {
+      if (--closed === 0) box.querySelector('[data-tie]').innerHTML = `<p class="tie">${tieLine(...names, hands[0][place], hands[1][place])}</p>`;
+      opened();
+    })), true);
+    return box;
+  }), block('두 사람을 이어 주는 것', [makeSlot(shared, '두 사람을 이어 주는', '함께 고른 카드', () => linesOf(shared, 3), opened)]));
+  show('matchReading');
+  $('again').hidden = true;
+  if (openAll) $('matchCards').querySelectorAll('.card').forEach(c => c.click());
+}
+
+function finishMatch() {
+  const { bond, names: [a, b], hands: [x, y], shared } = pair, { open, keep, ahead } = BONDS[bond];
+  const say = (c, place) => MATCH[c.id][c.rev ? 1 : 0][place];
+  const there = tieOf(x[2], y[1]), back = tieOf(y[2], x[1]);
+  $('matchHint').textContent = '';
+  $('matchSummary').innerHTML = sections(['두 분께 건네는 위로', '두 분께 드리는 조언', '두 분의 앞날에 비치는 모습'].map((title, i) => [title, [
+    [open[Number(heavy(x[0])) + Number(heavy(y[0]))], TIES[tieOf(x[0], y[0])]],
+    [REACH[there][0](a, b, say(x[2], 2), say(y[1], 1)), REACH[back][1](b, a, say(y[2], 2), say(x[1], 1)), keep[Number(heavy(shared))]],
+    [say(shared, 4), ahead[Number(there < 2) + Number(back < 2)]]
+  ][i]]));
+  $('matchClosing').hidden = false;
+  $('again').hidden = false;
+}
+
+PHASES.push('match', 'pass', 'matchReading');
+AGAIN.matchReading = ['궁합 다시 보기', () => show('match')];
+$('toMatch').addEventListener('click', () => show('match'));
+$('lastMatch').addEventListener('click', () => showMatch(true));
+$('matchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const names = [callOf(plain($('matchA').value), '첫'), callOf(plain($('matchB').value), '두')];
+  pair = { bond: document.querySelector('input[name=bond]:checked').value, names, hands: [] };
+  shuffle();
+  drawHand();
+});
 
 // ───────── 종합 풀이 화면 ─────────
 const quoted = c => `‘${CARDS[c.id][c.rev ? 4 : 2]}’`;
