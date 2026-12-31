@@ -6,6 +6,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <title>달빛 타로</title>
+<meta name="description" content="사주, MBTI, 타로가 건네는 위로와 조언, 그리고 앞날에 비치는 모습을 만나 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="달빛 타로">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="달빛 타로">
+<meta property="og:description" content="사주, MBTI, 타로가 건네는 위로와 조언, 그리고 앞날에 비치는 모습을 만나 보세요.">
+<meta property="og:url" content="https://dhkim1630.github.io/tarot/">
+<meta property="og:image" content="https://dhkim1630.github.io/tarot/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#211d43">
+<link rel="icon" type="image/png" href="images/icon-48.png">
+<link rel="apple-touch-icon" href="images/icon-180.png">
 <style>
   :root {
     --indigo:#211d43; --plum:#4b2848; --ivory:#f3e7cf; --dim:#cdbfb8;
@@ -79,7 +93,7 @@
   .form .birth { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:8px; margin:0; padding:0; border:0; }
   .form legend, .form label { padding:0; margin-bottom:6px; }
   .form label { display:grid; gap:6px; margin:0; }
-  .form select, .form input:not([type=radio]) { width:100%; min-width:0; padding:10px; font:inherit; font-size:1rem; color:var(--ivory); background:#211d43; border:1px solid #d3ae6d99; border-radius:8px; }
+  .form select, .form input:not([type=radio],[type=checkbox]) { width:100%; min-width:0; padding:10px; font:inherit; font-size:1rem; color:var(--ivory); background:#211d43; border:1px solid #d3ae6d99; border-radius:8px; }
   .form select:focus-visible, .form input:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
   .form .again, .form .fine { margin:0; }
   .form input::placeholder { color:var(--dim); opacity:1; }
@@ -96,6 +110,9 @@
   .hanja label:hover span { border-color:var(--gold); }
   .hanja input:checked + span { background:var(--gold); color:#2c2038; }
   .hanja input:focus-visible + span { outline:2px solid var(--gold); outline-offset:3px; }
+  .form .cal { grid-column:1/-1; justify-content:flex-start; margin:0; }
+  .form .cal label { display:block; }
+  .form .cal input { width:100%; height:100%; padding:0; }
   .moods.who { margin:20px 0 0; }
   .moods.who span { padding:9px 18px; font-size:1rem; }
   .pillars.two { grid-template-columns:repeat(2,1fr); max-width:220px; }
@@ -245,6 +262,16 @@
   .duo .pos { overflow-wrap:anywhere; }
   .duo .tie { margin-top:16px; padding:14px 18px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43b3; animation:rise .6s .6s backwards; }
 
+  /* 결과 이미지 저장, 공유 */
+  #sharing { max-width:min(460px,100vw - 24px); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); padding:18px; border:1px solid var(--gold); border-radius:12px; background:var(--indigo); color:var(--ivory); font-family:var(--serif); text-align:center; }
+  #sharing::backdrop { background:#0d0b1fcc; }
+  #sharing h2 { font-size:1.25rem; }
+  #sharing img { display:block; max-width:100%; max-height:56vh; margin:14px auto 0; border-radius:8px; }
+  #sharing .nav { gap:8px; }
+  #sharing a { color:inherit; text-decoration:none; }
+  #sharing .again { margin-top:14px; padding:8px 18px; }
+  #replay { margin-top:18px; padding:8px 12px; color:var(--gold); font-size:.9375rem; }
+
   /* 여는 영상 (PC와 휴대폰). closed: 기다리는 동안, playing: 재생 중, revealed: 끝나기 직전 제목이 나타남 */
   #intro-video, #skip { display:none; }
   @media (min-width:1001px), (max-width:560px) {
@@ -256,6 +283,9 @@
     .playing #skip { visibility:visible; }
     #skip:hover { background:var(--gold); color:#2c2038; }
   }
+
+  /* 다시 온 방문: 여는 영상과 그 그림들을 받지 않는다 */
+  .seen #intro-video, .seen #skip { display:none; }
 
   /* PC: 속커튼이 닫혀 있다가 양옆으로 걷힌다 (기본 상태 = 걷힌 모양) */
   @media (min-width:1001px) {
@@ -274,6 +304,7 @@
     .opening .stage::after { animation:open-right 2.2s .8s cubic-bezier(.55,.05,.25,1) backwards; }
     .opening main { animation:appear 1s 2.1s backwards; }
   }
+  body.seen .stage::before, body.seen .stage::after { content:none; background:none; }
   /* 결과가 길어 스크롤되므로 커튼도 함께 올라가 글자와 겹치지 않게 한다 */
   @media (min-width:1001px) {
     body.long .stage { position:absolute; inset:0 0 auto; height:100vh; mask-image:linear-gradient(#000 75%,transparent); }
@@ -334,13 +365,16 @@
 </style>
 </head>
 <body data-phase="home" class="closed">
+<script>try { if (localStorage.getItem('introSeen')) document.body.className = 'seen'; } catch {}</script>
 <div class="bg"></div>
 <div class="stage">
   <div class="curtain"></div>
-  <video id="intro-video" muted playsinline preload="auto" aria-hidden="true">
-    <source src="images/open.mp4" type="video/mp4" media="(min-width:1001px) and (prefers-reduced-motion:no-preference)">
-    <source src="images/open-mobile.mp4" type="video/mp4" media="(max-width:560px) and (prefers-reduced-motion:no-preference)">
-  </video>
+  <video id="intro-video" muted playsinline preload="auto" aria-hidden="true"></video>
+  <script>
+    // 여는 영상을 본 적이 있으면 주소를 넣지 않아 내려받지 않는다
+    const introSrc = !matchMedia('(prefers-reduced-motion:no-preference)').matches ? '' : matchMedia('(min-width:1001px)').matches ? 'images/open.mp4' : matchMedia('(max-width:560px)').matches ? 'images/open-mobile.mp4' : '';
+    if (introSrc && !document.body.classList.contains('seen')) document.getElementById('intro-video').src = introSrc;
+  </script>
 </div>
 <button id="skip">건너뛰기</button>
 <main>
@@ -364,6 +398,7 @@
       </span></button>
     </div>
     <button class="again" id="toTotal" hidden>종합 풀이 보기</button>
+    <div><button id="replay" hidden>여는 영상 다시 보기</button></div>
   </section>
 
   <section id="saju" hidden>
@@ -380,7 +415,12 @@
       <div class="fields">
         <label id="nameField">이름 (선택)<input id="nameKo" autocomplete="off" maxlength="5" placeholder="성까지 한글로, 예: 김민준"></label>
         <fieldset class="birth">
-          <legend id="birthLegend">생년월일 (양력)</legend>
+          <legend id="birthLegend">생년월일</legend>
+          <div class="moods cal">
+            <label><input type="radio" name="birthCal" value="solar" checked><span>양력</span></label>
+            <label><input type="radio" name="birthCal" value="lunar" id="birthLunar"><span>음력</span></label>
+            <label id="birthLeapBox" hidden><input type="checkbox" id="birthLeap"><span>윤달에 태어남</span></label>
+          </div>
           <select id="birthY" aria-label="태어난 해"></select>
           <select id="birthM" aria-label="태어난 달"></select>
           <select id="birthD" aria-label="태어난 날"></select>
@@ -390,6 +430,11 @@
           <label><span id="otherNameLabel"></span><input id="otherName" autocomplete="off" maxlength="10"></label>
           <fieldset class="birth">
             <legend id="otherLegend"></legend>
+            <div class="moods cal">
+              <label><input type="radio" name="otherCal" value="solar" checked><span>양력</span></label>
+              <label><input type="radio" name="otherCal" value="lunar" id="otherLunar"><span>음력</span></label>
+              <label id="otherLeapBox" hidden><input type="checkbox" id="otherLeap"><span>윤달에 태어남</span></label>
+            </div>
             <select id="otherY"></select>
             <select id="otherM"></select>
             <select id="otherD"></select>
@@ -551,9 +596,20 @@
 
   <div class="nav" id="nav" hidden>
     <button class="again" id="again"></button>
+    <button class="again" id="toShare">이미지로 저장, 공유</button>
     <button class="again" id="toHome">첫 화면으로</button>
   </div>
 </main>
+<dialog id="sharing" aria-labelledby="sharingTitle">
+  <h2 id="sharingTitle">결과 이미지</h2>
+  <p class="dim" id="sharingHint" aria-live="polite"></p>
+  <img id="sharingImage" alt="풀이 결과를 담은 이미지" hidden>
+  <div class="nav">
+    <a class="again" id="sharingSave" hidden>저장</a>
+    <button class="again" id="sharingSend" hidden></button>
+    <button class="again" id="sharingClose">닫기</button>
+  </div>
+</dialog>
 
 <script src="hanja.js"></script>
 <script>
@@ -1105,6 +1161,8 @@ function show(phase) {
   PHASES.forEach(id => { $(id).hidden = id !== phase; });
   $('nav').hidden = phase === 'home';
   $('again').hidden = !AGAIN[phase] || phase === 'reading'; // 타로는 카드를 모두 뒤집은 뒤에 보인다
+  $('toShare').hidden = !['sajuResult', 'mbtiResult', 'total'].includes(phase); // 타로와 궁합은 카드를 모두 뒤집은 뒤에 보인다
+  if ($('sharing').open) $('sharing').close();
   if (AGAIN[phase]) $('again').textContent = AGAIN[phase][0];
   window.scrollTo(0, 0);
   $(phase).querySelector('h1,h2').focus({ preventScroll: true });
@@ -1210,7 +1268,7 @@ function finish() {
   $('readHint').textContent = '';
   $('summary').innerHTML = `<p class="flow">${keys.join(' → ')}</p>${sections(parts)}`;
   $('closing').hidden = false;
-  $('again').hidden = false;
+  $('again').hidden = $('toShare').hidden = false;
   save('tarot', { topic, mood, cards });
 }
 
@@ -1279,6 +1337,46 @@ const thisYear = new Date().getFullYear();
   fill(who + 'H', HOURS);
 });
 
+// ───────── 음력 ─────────
+// 음력 1919년부터 2049년까지. 해마다 16진수 하나: 아래 13자리는 달 순서대로 30일이면 1, 29일이면 0이고, 그 위는 윤달이 붙는 달(없으면 0).
+// 한국천문연구원 자료를 담은 korean_lunar_calendar(MIT)로 만들었다.
+const LUNAR = 'fb52 d92 d25 ba4d 956 2b5 95ad 6d4 da9 5d92 e92 cd26 527 a57 b2b6 ada 6d4 6ea9 749 f693 a93 52b ca5b 96d b6a 9b54 ba4 b49 5a93 a95 f52b 52d aad b56a db2 da4 7d49 d4a 11a95 a96 556 cab5 ad5 6d2 8ea5 ea5 e4a 6c96 a9b f556 56a b59 b752 752 725 964b a4b 112ab 2ad 56b cb69 da9 d92 9b25 d25 15a4d a56 2b6 d5ad 6d4 da9 bd92 e92 d26 6a56 a57 112b6 b5a 6d4 aec9 749 693 9527 52b a5b 555a 36a fb55 ba4 b49 ba93 a95 52d 6a5d aad 135aa 5d2 da5 bd4a d4a a95 952d 556 ab5 55aa 6d2 cea5 ea5 e4a ac96 c9b 55a 6ad5 b69 17752 752 b25 d64b a4b 4ab a55b 56d b69 5b52 d92 fd25 d25 a4d b4ad 2b6 5b5'.split(' ').map(x => parseInt(x, 16));
+const LUNAR_START = Date.UTC(1919, 1, 1) / 864e5; // 음력 1919년 1월 1일
+const leapOf = y => (LUNAR[y - 1919] || 0) >> 13;
+// 그해의 달을 차례대로: [달, 윤달인지, 날수]
+const lunarMonths = y => {
+  const leap = leapOf(y);
+  return Array.from({ length: leap ? 13 : 12 }, (_, i) => {
+    const isLeap = leap > 0 && i === leap;
+    return [leap && i >= leap ? i : i + 1, isLeap, 29 + (LUNAR[y - 1919] >> i & 1)];
+  });
+};
+const daysOf = months => months.reduce((sum, [, , n]) => sum + n, 0);
+function toSolar({ y, m, d, leap }) {
+  if (!LUNAR[y - 1919]) return null;
+  const months = lunarMonths(y), at = months.findIndex(([month, isLeap]) => month === m && isLeap === Boolean(leap));
+  if (at < 0 || d < 1 || d > months[at][2]) return null;
+  let days = LUNAR_START + daysOf(months.slice(0, at)) + d - 1;
+  for (let i = 1919; i < y; i++) days += daysOf(lunarMonths(i));
+  const date = new Date(days * 864e5);
+  return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
+}
+function toLunar({ y, m, d }) {
+  let left = Date.UTC(y, m - 1, d) / 864e5 - LUNAR_START;
+  if (left < 0) return null;
+  for (let year = 1919; LUNAR[year - 1919]; year++) {
+    for (const [month, leap, n] of lunarMonths(year)) {
+      if (left < n) return { y: year, m: month, d: left + 1, leap };
+      left -= n;
+    }
+  }
+  return null;
+}
+const lunarText = birth => {
+  const l = toLunar(birth);
+  return l ? ` (음력 ${l.y === birth.y ? '' : `${l.y}년 `}${l.leap ? '윤' : ''}${l.m}월 ${l.d}일)` : '';
+};
+
 // ───────── 이름 한자 고르기 ─────────
 const parseHanja = (text = '') => text.split('|').filter(Boolean).map(s => {
   const five = /\d/.test(s[1]) ? Number(s[1]) : null;
@@ -1296,20 +1394,33 @@ function hanjaChoices(name) {
 }
 const readName = () => $('nameKo').value.replace(/\s/g, '');
 const isHangul = name => /^[가-힣]{2,5}$/.test(name);
+// 음력으로 적었으면 양력으로 바꾸어 돌려주고, 적은 그대로는 lunar에 남긴다. 없는 음력 날짜면 bad
 function readBirth(who = 'birth') {
-  const [y, m, d] = ['Y', 'M', 'D'].map(k => Number($(who + k).value)), h = $(who + 'H').value;
-  return { y, m, d, hour: h === '' ? null : Number(h) };
+  const [y, m, d] = ['Y', 'M', 'D'].map(k => Number($(who + k).value)), h = $(who + 'H').value, hour = h === '' ? null : Number(h);
+  if (!$(who + 'Lunar').checked) return { y, m, d, hour };
+  const lunar = { y, m, d, leap: $(who + 'Leap').checked && leapOf(y) === m && m > 0 }, solar = toSolar(lunar);
+  return solar ? { ...solar, hour, lunar } : { y, m, d, hour, lunar, bad: true };
 }
-function writeBirth(who, { y, m, d, hour = null } = {}) {
+function writeBirth(who, { hour = null, lunar, ...solar } = {}) {
+  const { y, m, d, leap = false } = lunar || solar;
   $(who + 'Y').value = y || ''; $(who + 'M').value = m || ''; $(who + 'D').value = d || ''; $(who + 'H').value = hour ?? '';
+  document.querySelector(`input[name=${who}Cal][value=${lunar ? 'lunar' : 'solar'}]`).checked = true;
+  $(who + 'Leap').checked = leap;
+  askLeap(who);
+}
+// 고른 해와 달에 윤달이 있을 때만 윤달인지 묻는다
+function askLeap(who) {
+  const m = Number($(who + 'M').value);
+  $(who + 'LeapBox').hidden = !($(who + 'Lunar').checked && m && leapOf(Number($(who + 'Y').value)) === m);
 }
 const birthError = (birth, whose = '') => {
   const { y, m, d } = birth;
   return !y || !m || !d ? `${whose}태어난 해와 달, 날을 모두 골라 주세요.`
+    : birth.bad ? `음력 ${y}년 ${birth.lunar.leap ? '윤' : ''}${m}월에는 ${d}일이 없습니다. ${whose}태어난 날짜를 다시 골라 주세요.`
     : !realDate(birth) ? `${y}년 ${m}월에는 ${d}일이 없습니다. ${whose}태어난 날짜를 다시 골라 주세요.`
     : new Date(y, m - 1, d) > new Date() ? `아직 오지 않은 날짜입니다. ${whose}태어난 날짜를 다시 골라 주세요.` : '';
 };
-const realDate = ({ y, m, d }) => Boolean(y && m && d) && new Date(y, m - 1, d).getDate() === d;
+const realDate = ({ y, m, d, bad }) => Boolean(y && m && d && !bad) && new Date(y, m - 1, d).getDate() === d;
 
 const motherOf = five => (five + 4) % 5; // 나무는 물이, 불은 나무가 낳는다
 let who = 'self'; // 지금 고른 사주풀이(WHO의 열쇠)
@@ -1342,7 +1453,10 @@ function renderHanja() {
 $('hanjaRows').addEventListener('change', e => { chosenHanja[Number(e.target.name.slice(5))].char = e.target.value; });
 $('nameKo').addEventListener('input', renderHanja);
 $('sajuForm').addEventListener('input', () => { $('sajuError').hidden = true; });
-['birthY', 'birthM', 'birthD', 'birthH'].forEach(id => $(id).addEventListener('change', renderHanja));
+$('sajuForm').addEventListener('change', e => {
+  if (e.target.id.startsWith('birth') || e.target.name === 'birthCal') { askLeap('birth'); renderHanja(); }
+  if (e.target.id.startsWith('other') || e.target.name === 'otherCal') askLeap('other');
+});
 
 // 고른 이름 한자의 풀이. brief는 종합 풀이에 넣는 한 문단
 function nameLines(saju, brief) {
@@ -1358,7 +1472,7 @@ function nameLines(saju, brief) {
     : grows !== undefined ? `이름에 담긴 ${FIVE[motherOf(grows)].name} 기운이 당신에게 필요한 ${FIVE[grows].name} 기운을 길러 주고 있습니다.`
     : fives.length ? `이름에 담긴 ${fives.join(', ')} 기운이 언제나 당신 편에서 힘을 보탭니다.` : '그 뜻이 언제나 당신의 길을 비춥니다.';
   const means = given.map(c => `‘${c.mean}’`).join(', ');
-  if (brief) return given.length ? [`당신의 이름에는 ${means}의 뜻이 담겨 있습니다. ${support}`] : [];
+  if (brief) return given.length ? [`당신의 이름에는 ${means}의 뜻이 담겨 있습니다. ${fives.length ? `그 이름이 불릴 때마다 ${fives.join(', ')} 기운이 당신 곁으로 모여듭니다.` : '이름을 지어 준 이의 바람이 지금도 당신을 감싸고 있습니다.'}`] : [];
   return [picked.map((c, i) => c ? `<b>${c.char}</b> ${c.mean} ${name[i]}` : name[i]).join(', '), ...(given.length ? [support] : [])];
 }
 
@@ -1370,11 +1484,11 @@ function setWho(next) {
   const alone = who === 'self', { label } = WHO[who];
   $('nameField').hidden = !alone;
   $('otherFields').hidden = alone;
-  $('birthLegend').textContent = `${alone ? '' : '내 '}생년월일 (양력)`;
+  $('birthLegend').textContent = `${alone ? '' : '내 '}생년월일`;
   $('hourLabel').textContent = `${alone ? '' : '내가 '}태어난 시간`;
   if (!alone) {
     $('otherNameLabel').textContent = `${label} 이름이나 별명 (선택)`;
-    $('otherLegend').textContent = `${label} 생년월일 (양력, 선택)`;
+    $('otherLegend').textContent = `${label} 생년월일 (선택)`;
     $('otherHourLabel').textContent = `${josa(label, '이', '가')} 태어난 시간`;
     [['Y', '해'], ['M', '달'], ['D', '날']].forEach(([k, t]) => $('other' + k).setAttribute('aria-label', `${josa(label, '이', '가')} 태어난 ${t}`));
     $('otherName').value = others[who]?.name || '';
@@ -1442,7 +1556,7 @@ function showPair() {
   const mine = readSaju(saju), theirs = other.y ? readSaju(other) : null;
   const day = b => `${b.y}년 ${b.m}월 ${b.d}일`;
   $('sajuTitle').textContent = theirs ? `${josa(mine.stem[2], '과', '와')} ${josa(theirs.stem[2], '이', '가')} 만난 사이` : `${josa(mine.stem[2], '을', '를')} 닮은 당신과 ${label}`;
-  $('sajuBirth').textContent = `나 ${day(saju)} · ${other.name || label}${theirs ? ' ' + day(other) : ''}`; // 상대 이름은 자유롭게 적으므로 textContent로만 넣는다
+  $('sajuBirth').textContent = `양력으로 나 ${day(saju)} · ${other.name || label}${theirs ? ' ' + day(other) : ''}`; // 상대 이름은 자유롭게 적으므로 textContent로만 넣는다
   $('sajuBody').innerHTML = (theirs ? `<div class="pillars two">${[['나', mine.p.day], [label, theirs.p.day]].map(pillarColumn).join('')}</div>` : '')
     + sections(voices(...weavePair(mine, theirs, kind)))
     + `<p class="fine">${theirs ? '' : `${label}의 생일 없이 당신의 사주만으로 풀이했습니다. `}사주를 간단히 줄인 풀이입니다. 사주로 인연의 앞날을 맞힐 수 있다고 과학으로 확인된 것은 아니니 재미로 즐겨 주세요.</p>`;
@@ -1462,7 +1576,7 @@ function showSelf() {
   const turn = mod((yp.s >> 1) - me, 5);
   const named = nameLines(birth), written = named.length ? [...birth.name].map((ko, i) => birth.hanja[i] || ko).join('') : '';
   $('sajuTitle').textContent = `${birth.name ? birth.name + '님, ' : ''}${josa(stem[2], '을', '를')} 닮은 사람`;
-  $('sajuBirth').textContent = `${written ? written + ', ' : ''}양력 ${birth.y}년 ${birth.m}월 ${birth.d}일${birth.hour === null ? '' : ', ' + HOURS[birth.hour + 1][1].split(' (')[0]}`;
+  $('sajuBirth').textContent = `${written ? written + ', ' : ''}양력 ${birth.y}년 ${birth.m}월 ${birth.d}일${lunarText(birth)}${birth.hour === null ? '' : ', ' + HOURS[birth.hour + 1][1].split(' (')[0]}`;
   $('sajuBody').innerHTML = `<div class="pillars">${[['태어난 시', p.time], ['태어난 날', p.day], ['태어난 달', p.month], ['태어난 해', p.year]].map(pillarColumn).join('')}</div>
     <p class="five">${FIVE.map((f, i) => `<span class="f${i}">${f.name} <b>${tally[i]}</b></span>`).join('')}</p>` + sections([
     ...voices(
@@ -1771,7 +1885,7 @@ function finishMatch() {
     [say(shared, 4), ahead[Number(there < 2) + Number(back < 2)]]
   ][i]]));
   $('matchClosing').hidden = false;
-  $('again').hidden = false;
+  $('again').hidden = $('toShare').hidden = false;
 }
 
 PHASES.push('match', 'pass', 'matchReading');
@@ -1791,13 +1905,50 @@ const quoted = c => `‘${CARDS[c.id][c.rev ? 4 : 2]}’`;
 // 낱말 뒤에 작은따옴표가 있어도 받침에 맞는 조사를 붙인다
 const quotedJosa = (c, withFinal, without) => quoted(c) + josa(CARDS[c.id][c.rev ? 4 : 2], withFinal, without).slice(CARDS[c.id][c.rev ? 4 : 2].length);
 
-// 사주에서 나를 받쳐 주는 힘[넉넉함, 섬세함] × MBTI의 E/I에 건네는 위로
+// 사주에서 나를 받쳐 주는 힘[넉넉함, 섬세함, 고름] × MBTI의 E/I에 건네는 위로
 const DRIVE = {
-  E:['앞장서 달리느라 뒤에서 지친 줄도 모르셨을 것입니다. 잠시 멈춰도 사람들은 당신을 기다려 줍니다.','사람을 좋아하면서도 사람에게 쉽게 지치셨지요. 곁에 둘 사람을 골라도 되는 분입니다.'],
-  I:['조용하다는 이유로 약하게 본 사람도 있었을 것입니다. 당신 안의 단단함을 이제 스스로 믿어 주세요.','작은 말에도 오래 마음 쓰느라 힘드셨을 것입니다. 그 섬세함은 고칠 것이 아니라 아껴 줄 것입니다.']
+  E:['앞장서 달리느라 뒤에서 지친 줄도 모르셨을 것입니다. 잠시 멈춰도 사람들은 당신을 기다려 줍니다.','사람을 좋아하면서도 사람에게 쉽게 지치셨지요. 곁에 둘 사람을 골라도 되는 분입니다.','나설 때와 물러설 때를 살피며 모두의 사이를 이어 오셨지요. 가끔은 당신 마음이 가는 쪽에 서도 됩니다.'],
+  I:['조용하다는 이유로 약하게 본 사람도 있었을 것입니다. 당신 안의 단단함을 이제 스스로 믿어 주세요.','작은 말에도 오래 마음 쓰느라 힘드셨을 것입니다. 그 섬세함은 고칠 것이 아니라 아껴 줄 것입니다.','조용히 균형을 잡아 온 당신 덕분에 둘레가 편안했습니다. 그 애씀을 이제 당신도 알아주세요.']
+};
+// 거의 반반인 글자에 건네는 위로. 개별 풀이의 말을 되풀이하지 않게 따로 짓는다
+const TWOFOLD = {
+  E:'떠들썩한 자리를 좋아하면서도 문득 조용한 방이 그리우셨지요. 두 마음 모두 당신을 지켜 온 마음입니다.', I:'혼자가 편하다고 하면서도 누군가 불러 주기를 기다린 날이 있었지요. 그 바람을 숨기지 않아도 됩니다.',
+  S:'발은 땅을 딛고 있어도 눈은 자꾸 먼 곳을 향했을 것입니다. 그 먼 곳도 당신의 자리입니다.', N:'꿈을 꾸다가도 내일 일을 셈하느라 잠을 설치셨지요. 꿈과 살림을 함께 지켜 온 당신이 대견합니다.',
+  T:'단호하게 말하고 돌아서서 혼자 마음 아파한 날이 있었지요. 그 여린 마음도 당신의 힘입니다.', F:'마음은 안아 주고 싶은데 선을 그어야 했던 날이 있었지요. 그 선 덕분에 지켜진 것이 많습니다.',
+  J:'빈틈없이 짜 놓고도 훌쩍 떠나는 꿈을 꾸셨지요. 가끔은 그 꿈을 따라가도 됩니다.', P:'흘러가는 대로 두면서도 속으로는 단단한 약속 하나를 바라셨지요. 그 바람은 약한 것이 아닙니다.'
+};
+// 사주에서 가장 옅은 기운(FIVE 순서) × MBTI의 [J, P]에 건네는 조언
+const FILL = [
+  ['완벽한 계획이 서지 않아도 첫 줄부터 적으세요. 적는 순간 싹이 틉니다.','마음에 드는 것 하나에만 이름을 붙여 주세요. 이름이 생긴 일은 저절로 자라납니다.'],
+  ['해야 할 일 사이에 설레는 일을 하나 끼워 넣으세요. 그 하나가 하루를 데웁니다.','좋으면 좋다고 그 자리에서 말하세요. 미루지 않은 말이 가장 따뜻합니다.'],
+  ['바쁜 날일수록 밥 먹는 시간만은 비워 두세요. 그 자리가 당신을 받쳐 줍니다.','날마다 같은 때에 돌아올 자리를 하나 만드세요. 멀리 다녀와도 흔들리지 않습니다.'],
+  ['맡지 않아도 될 일 하나를 목록에서 지우세요. 지운 만큼 당신이 또렷해집니다.','오늘 답할 수 없는 부탁에는 내일 답하겠다고 하세요. 하룻밤이 당신을 지켜 줍니다.'],
+  ['아무것도 정하지 않은 한 시간을 당신에게 선물하세요. 그 고요 속에서 숨이 깊어집니다.','벌여 놓은 자리에서 잠시 물러나 창밖을 보세요. 쉬는 동안에도 길은 이어집니다.']
+];
+// 균형을 돕는 기운(FIVE 순서) × MBTI의 [T, F]: 이번 주에 해 볼 작은 일
+const WEEK = [
+  ['늘 가던 길 말고 나무가 있는 길로 걸어 보세요.','보고 싶은 사람과 나란히 걷는 약속을 하나 잡으세요.'],
+  ['잘한 일 하나를 골라 스스로를 소리 내어 칭찬하세요.','미뤄 둔 고맙다는 인사를 짧게라도 보내세요.'],
+  ['몸이 편안해지는 저녁을 하루만 미리 비워 두세요.','좋아하는 음식을 오롯이 당신을 위해 차리세요.'],
+  ['서랍 한 칸을 비우며 마음도 함께 비우세요.','더는 품지 않아도 될 서운함 하나를 놓아주세요.'],
+  ['잠들기 한 시간 전에는 생각도 함께 재워 주세요.','따뜻한 물에 손과 발을 담그고 하루를 흘려보내세요.']
+];
+// 물어본 주제 × 지금 카드의 원소에 건네는 조언
+const STEP = {
+  all:{ 불:'마음이 뜨거울 때 작은 것부터 움직이세요.', 공기:'떠다니는 생각은 한 줄로 적어 붙잡아 두세요.', 물:'서둘러 답하지 말고 마음이 가라앉기를 기다리세요.', 흙:'오늘 할 수 있는 만큼만 차근차근 쌓으세요.' },
+  love:{ 불:'설레는 마음이 식기 전에 먼저 안부를 건네세요.', 공기:'짐작으로 채운 자리에 물음 하나를 놓아 보세요.', 물:'말이 막히는 날에는 곁에 가만히 있어 주세요.', 흙:'큰 약속보다 작은 약속을 꼭 지켜 주세요.' },
+  work:{ 불:'가장 하고 싶은 일을 하루의 맨 앞에 두세요.', 공기:'혼자 풀리지 않는 일은 말로 꺼내어 나누세요.', 물:'잘 풀리지 않는 날에는 마음부터 돌보고 다시 앉으세요.', 흙:'이미 해 둔 일을 한번 돌아보세요. 생각보다 많이 와 있습니다.' },
+  money:{ 불:'갖고 싶은 마음이 솟을 때 하루만 품고 있어 보세요.', 공기:'들려오는 말보다 당신이 직접 확인한 것을 믿으세요.', 물:'허전한 마음을 물건으로 채우려 하지 말고 먼저 쉬세요.', 흙:'들어오고 나가는 것을 한번 가만히 적어 보세요.' }
+};
+// 다가올 카드의 원소 × [밝은 카드, 무거운 카드]의 예지. 앞에 카드의 열쇳말이 온다
+const DAWN = {
+  불:['의 불빛이 앞길을 비추고, 망설이던 문이 환하게 열릴 것입니다.','의 열기가 한 번 지나가고 나면, 꼭 지키고 싶은 것만 또렷이 남을 것입니다.'],
+  공기:['의 바람을 타고 기다리던 말이 당신에게 닿을 것입니다.','의 바람에 잠시 흔들려도, 그 바람이 걷어 낸 자리로 맑은 하늘이 보일 것입니다.'],
+  물:['의 물결이 당신을 그리운 자리로 부드럽게 데려다줄 것입니다.','의 물결이 높아 보여도, 다 건넌 뒤에는 마음이 한결 깊고 맑아져 있을 것입니다.'],
+  흙:['의 땅에 당신의 이름으로 된 자리가 하나 생길 것입니다.','의 땅이 단단해 보여도, 그 밑에서는 이미 새싹이 길을 찾고 있을 것입니다.']
 };
 function weaveAll({ saju, mbti: type, mbtiShare, tarot: { cards, topic: about } }) {
-  const { stem, me, strong, weak, p, power, level, needFive } = readSaju(saju);
+  const { stem, me, strong, weak, p, power, level, needFive } = readSaju(saju), jp = type[3] === 'J' ? 0 : 1, tf = type[2] === 'T' ? 0 : 1;
   const near = nearAxes(mbtiShare)[0];
   const three = cards.length === 3, now = cards[three ? 1 : 0], next = cards[cards.length - 1];
   const element = LENS[now.id][0];
@@ -1805,7 +1956,6 @@ function weaveAll({ saju, mbti: type, mbtiShare, tarot: { cards, topic: about } 
   // 사주는 나무와 불, 흙은 큰 산(양)을 밖으로 본다. 타로는 불과 공기를 밖으로 본다
   const outward = [me < 2 || (me === 2 && p.day.s % 2 === 0), type[0] === 'E', element === '불' || element === '공기'];
   const luck = mod((pillar(new Date().getFullYear() - 4).s >> 1) - me, 5);
-  const at = TOPICS[about].at;
 
   return [
     ['지금 당신에게 닿은 말', [
@@ -1816,18 +1966,18 @@ function weaveAll({ saju, mbti: type, mbtiShare, tarot: { cards, topic: about } 
       ...(three ? [heavy(cards[0])
         ? `${quoted(cards[0])}의 시간이 버거웠던 것은 당신 탓이 아닙니다. 그 무게를 안고도 여기까지 오셨습니다.`
         : `${quoted(cards[0])}의 시간에는 당신 안의 ${FIVE[strong].name} 기운이 묵묵히 곁을 지켰습니다. 혼자 걸어온 길이 아니었습니다.`] : []),
-      level === POWER.even ? POWER.even : DRIVE[type[0]][power > 50 ? 0 : 1],
-      ...(near === undefined ? [] : [nearLine(type[near])]),
+      DRIVE[type[0]][level === POWER.even ? 2 : power > 50 ? 0 : 1],
+      ...(near === undefined ? [] : [TWOFOLD[type[near]]]),
       ...nameLines(saju, true)
     ], [
       TAKE[type[0]][Number(heavy(now))],
-      `${SCENE[about][type[SCENE_AXIS[about]]]} ${at ? DEPTH[now.id][now.rev ? 1 : 0][at + 1] : adviceOf(now)}`,
-      FIVE[weak].little,
-      `이번 주에는 이것 하나만 기억하세요. <b>${FIVE[needFive].act}</b>`
+      `${SCENE[about][type[SCENE_AXIS[about]]]} ${STEP[about][element]}`,
+      FILL[weak][jp],
+      `이번 주에는 이것 하나만 기억하세요. <b>${WEEK[needFive][tf]}</b>`
     ], [
       MEET[element][me],
       ROAD[luck][Number(heavy(next))],
-      futureOf(next),
+      quoted(next) + DAWN[LENS[next.id][0]][Number(heavy(next))],
       PACE[type[3]]
     ])
   ];
@@ -1840,6 +1990,155 @@ function showTotal() {
     + '<p class="fine">세 가지 풀이를 엮은 이야기입니다. 재미로 즐겨 주세요.</p>';
   show('total');
 }
+
+// ───────── 결과를 이미지로 저장하고 공유하기 ─────────
+const loadImage = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const textOf = e => e ? e.textContent.trim().replace(/\s+/g, ' ') : '';
+// 지금 보이는 결과 화면을 그림 한 장으로 그린다. 생일은 남에게 보일 수 있어 넣지 않는다
+async function drawResult() {
+  const phase = document.body.dataset.phase, box = $(phase), W = 1080, PAD = 70, GAP = 28;
+  const title = textOf(box.querySelector('h2')), sub = phase === 'sajuResult' ? '' : textOf(box.querySelector('header p'));
+  const groups = phase === 'matchReading' ? [...box.querySelectorAll('.duo')].map(d => [textOf(d.querySelector('h3')), [...d.querySelectorAll('.slot')]])
+    : phase === 'reading' ? [['', [...box.querySelectorAll('.slot')]]] : [];
+  const parts = [...box.querySelectorAll('.deep section')].map(e => [textOf(e.querySelector('h3')), [...e.querySelectorAll('p')].map(textOf)]);
+  const font = (size, bold) => `${bold ? 700 : 400} ${size}px "Gowun Batang","Nanum Myeongjo",AppleMyungjo,"Malgun Gothic",serif`;
+  const every = '달빛 타로' + textOf(box);
+  await Promise.all([document.fonts.load(font(34), every), document.fonts.load(font(34, true), every)]).catch(() => {});
+  const [sky, curtain] = await Promise.all(['images/background.webp', 'images/background-effect.webp'].map(loadImage));
+  const arts = new Map(await Promise.all(groups.flatMap(([, slots]) => slots).map(async slot =>
+    [slot, await loadImage(getComputedStyle(slot.querySelector('.art')).backgroundImage.slice(5, -2))])));
+
+  const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  const wrap = (text, width) => {
+    const lines = [''];
+    for (const word of text.split(' ')) {
+      const last = lines[lines.length - 1], next = last ? `${last} ${word}` : word;
+      if (c.measureText(next).width <= width) { lines[lines.length - 1] = next; continue; }
+      if (last) lines.push('');
+      for (const ch of word) { // 한 줄보다 긴 낱말만 글자에서 끊는다
+        if (c.measureText(lines[lines.length - 1] + ch).width > width) lines.push('');
+        lines[lines.length - 1] += ch;
+      }
+    }
+    return lines;
+  };
+  // 같은 순서로 두 번 지난다: 처음에는 높이만 재고, 다음에 그린다
+  const paint = real => {
+    let y = 235;
+    const write = (text, size, color, { bold = false, x = W / 2, align = 'center', width = W - PAD * 2, line = 1.6 } = {}) => {
+      c.font = font(size, bold); c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle';
+      wrap(text, width).forEach(t => { if (real) c.fillText(t, x, y + size * line / 2); y += size * line; });
+    };
+    write('달빛 타로', 30, '#d3ae6d');
+    y += 12;
+    write(title, 50, '#f3e7cf', { bold: true, width: 560, line: 1.35 });
+    if (sub) { y += 8; write(sub, 30, '#cdbfb8', { width: 540 }); }
+    y = Math.max(y + 50, groups.length ? 640 : 560); // 카드 위의 작은 글씨는 커튼 무늬를 피해 더 아래에서 시작한다
+    groups.forEach(([name, slots]) => {
+      if (name) { write(name, 34, '#d3ae6d', { bold: true }); y += 10; }
+      const w = slots.length === 3 ? 270 : 250, h = w * 1.5, left = (W - slots.length * w - (slots.length - 1) * 50) / 2, top = y;
+      let bottom = y;
+      slots.forEach((slot, i) => {
+        const x = left + i * (w + 50) + w / 2, front = slot.querySelector('.front');
+        y = top;
+        const pos = textOf(slot.querySelector('.pos'));
+        if (pos) write(pos, 26, '#eda594', { x, width: w + 40 });
+        y += 8;
+        if (real) {
+          c.save(); c.translate(x, y + h / 2);
+          if (front.classList.contains('rev')) c.rotate(Math.PI);
+          c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip();
+          c.fillStyle = '#f3e7cf'; c.fillRect(-w / 2, -h / 2, w, h);
+          c.drawImage(arts.get(slot), -w / 2, -h / 2, w, w * 1.25);
+          c.font = font(24, true); c.fillStyle = '#2c2038'; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillText(textOf(front.querySelector('.plate')), 0, w * 1.25 - h / 2 + (h - w * 1.25) / 2);
+          c.restore();
+        }
+        y += h + 14;
+        write(textOf(slot.querySelector('.read h3')), 32, '#f3e7cf', { bold: true, x, width: w + 40 });
+        write(front.classList.contains('rev') ? '역방향' : '정방향', 24, '#cdbfb8', { x });
+        bottom = Math.max(bottom, y);
+      });
+      y = bottom + 44;
+    });
+    const inner = { x: PAD + 40, align: 'left', width: W - PAD * 2 - 80 };
+    parts.forEach(([name, lines]) => {
+      const body = () => {
+        y += 30;
+        write(name, 34, '#d3ae6d', { ...inner, bold: true });
+        lines.forEach(l => { y += 12; write(l, 32, '#f3e7cf', inner); });
+        y += 32;
+      };
+      const top = y, draw = real;
+      if (draw) { // 상자를 먼저 깔아야 하므로 높이를 미리 잰다
+        real = false; body(); real = true;
+        const h = y - top;
+        y = top;
+        c.fillStyle = '#211d43d9'; c.strokeStyle = '#d3ae6d77'; c.lineWidth = 2;
+        c.fillRect(PAD, top, W - PAD * 2, h); c.strokeRect(PAD, top, W - PAD * 2, h);
+      }
+      body();
+      y += GAP;
+    });
+    y += 14;
+    write('재미로 즐겨 주세요 · dhkim1630.github.io/tarot', 26, '#cdbfb8');
+    return y + 56;
+  };
+  canvas.width = W; canvas.height = Math.ceil(paint(false));
+  const H = canvas.height, shade = c.createLinearGradient(0, 0, 0, H);
+  shade.addColorStop(0, '#211d43'); shade.addColorStop(1, '#4b2848');
+  c.fillStyle = shade; c.fillRect(0, 0, W, H);
+  // 위쪽에만 밤하늘과 커튼을 두고 아래로 서서히 스며들게 한다
+  const stage = document.createElement('canvas'), s = stage.getContext('2d'), stageH = 700, sw = stageH * 1344 / 756;
+  stage.width = W; stage.height = stageH;
+  s.drawImage(sky, (W - sw) / 2, 0, sw, stageH);
+  s.drawImage(curtain, (W - sw) / 2, 0, sw, stageH);
+  const fade = s.createLinearGradient(0, stageH * .5, 0, stageH * .95);
+  fade.addColorStop(0, '#000'); fade.addColorStop(1, '#0000');
+  s.globalCompositeOperation = 'destination-in'; s.fillStyle = fade; s.fillRect(0, 0, W, stageH);
+  c.drawImage(stage, 0, 0);
+  paint(true);
+  return canvas;
+}
+
+const SITE = 'https://dhkim1630.github.io/tarot/';
+let sharingNo = 0; // 만드는 사이에 창을 닫고 다시 열면 앞의 것은 버린다
+async function openSharing() {
+  const no = ++sharingNo, hint = $('sharingHint'), send = $('sharingSend');
+  ['sharingImage', 'sharingSave', 'sharingSend'].forEach(id => { $(id).hidden = true; });
+  hint.textContent = '이미지를 만들고 있습니다.';
+  $('sharing').showModal();
+  let file = null;
+  try {
+    const canvas = await drawResult(), blob = await new Promise(ok => canvas.toBlob(ok, 'image/jpeg', .92));
+    if (no !== sharingNo) return;
+    file = new File([blob], '달빛타로-결과.jpg', { type: 'image/jpeg' });
+    const url = canvas.toDataURL('image/jpeg', .92); // 앱 안의 브라우저에서도 길게 눌러 저장할 수 있는 꼴
+    $('sharingImage').src = url;
+    URL.revokeObjectURL($('sharingSave').href);
+    $('sharingSave').href = URL.createObjectURL(blob); $('sharingSave').download = file.name;
+    $('sharingImage').hidden = $('sharingSave').hidden = false;
+    hint.textContent = matchMedia('(pointer:coarse)').matches ? '저장이 되지 않으면 이미지를 길게 눌러 저장하세요.' : '';
+  } catch {
+    if (no !== sharingNo) return;
+    hint.textContent = '이미지를 만들지 못했습니다. 잠시 뒤 다시 해 주세요.';
+  }
+  const canSend = file && navigator.canShare?.({ files: [file] });
+  send.textContent = canSend ? '공유하기' : '사이트 링크 복사';
+  send.hidden = false;
+  send.onclick = async () => {
+    try {
+      if (canSend) return await navigator.share({ files: [file], text: `달빛 타로에서 본 풀이입니다. ${SITE}` });
+      await navigator.clipboard.writeText(SITE);
+      hint.textContent = '링크를 복사했습니다.';
+    } catch (e) {
+      if (e.name !== 'AbortError') hint.textContent = canSend ? '공유하지 못했습니다. 이미지를 저장해서 보내 주세요.' : `복사하지 못했습니다. 주소는 ${SITE} 입니다.`;
+    }
+  };
+}
+$('toShare').addEventListener('click', openSharing);
+$('sharingClose').addEventListener('click', () => $('sharing').close());
+$('sharing').addEventListener('close', () => { sharingNo++; });
 
 document.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => FORTUNES[b.dataset.go][results[b.dataset.go] ? 1 : 0]()));
 $('toTotal').addEventListener('click', showTotal);
@@ -1856,11 +2155,19 @@ renderHome();
   };
   const mobile = matchMedia('(max-width:560px)').matches;
   const revealAt = mobile ? 4 : 4.2; // 커튼이 다 열린 시점(초)
+  const seen = body.classList.contains('seen');
   let started = false, done = false;
+  $('replay').addEventListener('click', () => {
+    try { localStorage.removeItem('introSeen'); } catch {}
+    location.reload();
+  });
   const cleanUp = () => { video.pause(); video.remove(); skip.remove(); };
   const finish = () => {
     if (done) return;
     done = true;
+    if (started) { // 영상을 보았거나 건너뛴 방문만 센다
+      try { localStorage.setItem('introSeen', '1'); $('replay').hidden = false; } catch {}
+    }
     setState('');
     deal();
     setTimeout(cleanUp, 1000);
@@ -1883,7 +2190,8 @@ renderHome();
       setTimeout(finish, 9000); // 재생이 멈춰 버린 경우 대비
     }).catch(fallback);
   };
-  if (!matchMedia('(prefers-reduced-motion:no-preference)').matches || !(mobile || matchMedia('(min-width:1001px)').matches)) {
+  if (seen || !introSrc) {
+    $('replay').hidden = !(seen && introSrc);
     done = true;
     setState('');
     deal();
