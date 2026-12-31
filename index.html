@@ -48,9 +48,11 @@
   h1 { font-size:2.75rem; line-height:1.2; margin:0 0 12px; font-weight:700; }
   h2 { font-size:1.5rem; line-height:1.4; margin:0; font-weight:700; text-wrap:balance; }
   h1:focus, h2:focus { outline:none; }
-  p { margin:0; }
+  p { margin:0; text-wrap:pretty; }
+  header p, .fine, .flow { text-wrap:balance; }
   .dim { color:var(--dim); }
   [hidden] { display:none !important; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
   button:focus-visible { outline:2px solid var(--gold); outline-offset:4px; border-radius:8px; }
 
@@ -72,7 +74,9 @@
   @keyframes turn { from { transform:rotateY(0); } }
   #toTotal { margin-top:22px; background:var(--gold); color:#2c2038; font-weight:700; animation:rise .6s backwards; }
   #toTotal:hover { background:var(--ivory); }
-  .nav { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+  .nav { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:24px; }
+  .nav .again { margin:0; }
+  body[data-phase=sajuResult] #nav { margin-top:12px; }
 
   /* 사주 */
   .form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; max-width:440px; margin:24px auto 0; text-align:left; }
@@ -128,7 +132,7 @@
 
   /* MBTI */
   .sides { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:560px; margin:24px auto 0; }
-  .sides p { display:grid; place-content:center; min-height:6.5em; margin:0; padding:14px; border:1px solid #d3ae6d99; border-radius:8px; background:#211d43cc; font-size:1.0625rem; word-break:keep-all; }
+  .sides p { display:grid; place-content:center; min-height:6.5em; margin:0; padding:14px; border:1px solid #d3ae6d99; border-radius:8px; background:#211d43eb; font-size:1.0625rem; word-break:keep-all; }
   .scale { display:flex; justify-content:space-between; align-items:center; max-width:400px; margin:20px auto 0; }
   .scale button { display:grid; place-content:center; width:56px; height:56px; }
   .scale button::before { content:""; width:var(--d); height:var(--d); border:2px solid var(--gold); border-radius:50%; background:#211d43cc; transition:background .15s; }
@@ -144,9 +148,9 @@
   .meter i::after { content:""; position:absolute; top:50%; left:var(--at); width:16px; height:16px; border-radius:50%; background:var(--gold); transform:translate(-50%,-50%); }
   #quizTitle { min-height:2.8em; display:grid; place-content:center; }
   #quizBack { margin-top:14px; color:var(--gold); }
-  .known { max-width:440px; margin:14px auto 0; }
+  .known.known { display:block; width:100%; max-width:440px; margin:14px auto 0; }
   .types { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
-  .types button { padding:8px 0; border:1px solid #d3ae6d77; border-radius:8px; background:#211d43cc; }
+  .types button { padding:8px 0; border:1px solid #d3ae6d77; border-radius:8px; background:#211d43; }
   .types button:hover { background:var(--gold); color:#2c2038; }
 
   /* 타로 시작 화면 */
@@ -243,24 +247,24 @@
   .more summary:focus-visible { outline:2px solid var(--gold); outline-offset:4px; border-radius:8px; }
   .read h4 { margin:14px 0 2px; font-size:.9375rem; color:var(--gold); }
   .deep { display:grid; gap:14px; max-width:600px; margin:24px auto 0; text-align:left; }
-  .deep section { padding:16px 20px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43b3; }
+  .deep section { padding:16px 20px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43eb; }
   .deep h3 { margin:0 0 6px; font-size:1.05rem; line-height:1.4; color:var(--gold); }
   .deep p + p { margin-top:8px; }
   .closing { margin-top:36px; animation:rise .6s .8s backwards; }
   .flow { font-size:1.25rem; font-weight:700; margin-bottom:6px; }
-  .again { margin-top:24px; padding:10px 26px; border:1px solid var(--gold); border-radius:8px; background:#211d43cc; }
+  .again { margin-top:24px; padding:10px 26px; border:1px solid var(--gold); border-radius:8px; background:#211d43; }
   .again:hover { background:var(--gold); color:#2c2038; }
   .fine { margin-top:18px; font-size:.875rem; color:var(--dim); }
 
   /* 두 사람의 궁합 */
-  #match .moods { margin:0; }
+  #match .moods { justify-content:flex-start; margin:0; }
   .duo { margin:32px auto 0; max-width:520px; }
   .duo > h3 { margin:0 0 12px; font-size:1.2rem; color:var(--gold); }
   .duo .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
   .duo .card { max-width:180px; }
   .duo > div > .slot:only-child { margin:0 auto; }
   .duo .pos { overflow-wrap:anywhere; }
-  .duo .tie { margin-top:16px; padding:14px 18px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43b3; animation:rise .6s .6s backwards; }
+  .duo .tie { margin-top:16px; padding:14px 18px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43eb; animation:rise .6s .6s backwards; }
 
   /* 결과 이미지 저장, 공유 */
   #sharing { max-width:min(460px,100vw - 24px); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); padding:18px; border:1px solid var(--gold); border-radius:12px; background:var(--indigo); color:var(--ivory); font-family:var(--serif); text-align:center; }
@@ -269,7 +273,8 @@
   #sharing img { display:block; max-width:100%; max-height:56vh; margin:14px auto 0; border-radius:8px; }
   #sharing .nav { gap:8px; }
   #sharing a { color:inherit; text-decoration:none; }
-  #sharing .again { margin-top:14px; padding:8px 18px; }
+  #sharing .nav { margin-top:14px; }
+  #sharing .again { padding:8px 18px; }
   #replay { margin-top:18px; padding:8px 12px; color:var(--gold); font-size:.9375rem; }
 
   /* 여는 영상 (PC와 휴대폰). closed: 기다리는 동안, playing: 재생 중, revealed: 끝나기 직전 제목이 나타남 */
@@ -305,9 +310,15 @@
     .opening main { animation:appear 1s 2.1s backwards; }
   }
   body.seen .stage::before, body.seen .stage::after { content:none; background:none; }
-  /* 결과가 길어 스크롤되므로 커튼도 함께 올라가 글자와 겹치지 않게 한다 */
+  /* 화면이 길어 스크롤되면 커튼도 함께 올라가 글자와 겹치지 않게 한다 */
   @media (min-width:1001px) {
-    body.long .stage { position:absolute; inset:0 0 auto; height:100vh; mask-image:linear-gradient(#000 75%,transparent); }
+    body.tall:not([data-phase=home]) .stage { position:absolute; inset:0 0 auto; height:100vh; -webkit-mask-image:linear-gradient(#000 75%,transparent); mask-image:linear-gradient(#000 75%,transparent); }
+    /* 무늬 위에 바로 놓이는 글에는 어두운 바탕을 깐다 */
+    main > section:not(#home) > header { background:radial-gradient(closest-side,#211d43f2 55%,#211d4300); padding:14px 0; margin:-14px 0; }
+    main > section:not(#home) > header p { max-width:28em; margin-inline:auto; }
+    .slot .read { padding:14px 14px 16px; border:1px solid #d3ae6d55; border-radius:8px; background:#211d43eb; }
+    .closing .flow { display:table; margin:0 auto; padding:6px 22px; border-radius:8px; background:#211d43eb; }
+    section > div > .fine, .more { display:table; margin-inline:auto; padding:8px 18px; border-radius:8px; background:#211d43eb; }
   }
   @keyframes open-left { from { transform:scaleX(1); } }
   @keyframes open-right { from { transform:scaleX(-1); } }
@@ -318,7 +329,8 @@
     .curtain { inset:0 auto auto 50%; width:max(100%,480px); aspect-ratio:1344/756; translate:-50% 0; transform-origin:50% 0; }
     body:not([data-phase=home]) .curtain { transform:none; }
     main { width:min(600px,100% - 32px); padding-top:max(86px,16vw); }
-    main > section > header { max-width:56%; min-height:max(150px,28vw); margin:0 auto; }
+    main > section > header { max-width:56%; min-height:max(96px,12vw); margin:0 auto; }
+    #reading > header, #matchReading > header { min-height:max(110px,17vw); }
     .fan { --w:min(118px,16vw); }
     .picks { --w:min(190px,24vw); }
   }
@@ -335,28 +347,35 @@
     .closed #intro-video { opacity:1; }
     #skip { right:20px; bottom:24px; }
     main { padding-top:39vw; }
-    #home > header { max-width:168px; min-height:0; }
+    #home > header { max-width:168px; margin-bottom:0; }
     #home > header p { font-size:.9375rem; line-height:1.6; text-wrap:balance; }
     h1 { font-size:1.75rem; margin-bottom:8px; }
     h2 { font-size:1.25rem; }
-    main > section > header { max-width:210px; }
-    .picks { flex-wrap:wrap; gap:14px; margin-top:18px; --w:min(38vw,19vh); }
+    main > section > header { max-width:210px; min-height:0; margin-bottom:24px; }
+    main > section:not(#home) > header p { margin-inline:-14px; }
+    main > section > header + * { margin-top:0; }
+    #reading > header, #matchReading > header { min-height:0; }
+    #mbti > header { min-height:112px; margin-bottom:12px; } /* 질문이 한 줄이든 두 줄이든 버튼 자리가 그대로이게 한다 */
+    .meters { max-width:290px; }
+    /* 결과 화면의 버튼은 두 칸에 맞추고, 남는 하나는 한 줄을 다 쓴다 */
+    #sajuOthers, #nav:has(#toShare:not([hidden])) { display:grid; grid-template-columns:1fr 1fr; }
+    #nav:has(#toShare:not([hidden])) .again, #sajuOthers .again { padding-inline:6px; white-space:nowrap; }
+    #nav:has(#toShare:not([hidden])):has(#again:not([hidden])) #toHome { grid-column:1/-1; }
+    .picks.picks { flex-wrap:wrap; gap:14px; margin-top:18px; --w:min(38vw,19vh); }
     .spreads { flex-direction:column; align-items:center; gap:16px; margin-top:20px; --w:clamp(64px,9vh,120px); }
     .spreads button { gap:10px; }
     .topics { grid-template-columns:repeat(2,1fr); gap:16px; margin:16px auto 0; width:min(100%,38vh,340px); }
     .fan { margin-top:8px; --w:min(116px,30vw); --n:8; }
     .row + .row { margin-top:-14px; }
     body:not([data-phase=home]) main { padding-top:56px; }
-    #topic > header { min-height:92px; }
-    .moods { margin-top:0; }
     .moods span { padding:4px 12px; font-size:.875rem; }
-    #draw > header { min-height:104px; }
-    #reading > header { min-height:64px; }
-    .cards { margin-top:12px; }
-    .cards:not(.one) { margin-top:64px; }
+    #draw > header { min-height:82px; margin-bottom:0; }
+    #reading > .cards:not(.one) { margin-top:40px; }
     .cards:not(.one) { flex-direction:column; gap:28px; }
     .cards:not(.one) .slot { max-width:none; display:grid; grid-template-columns:46% 1fr; column-gap:16px; text-align:left; align-items:start; }
-    .cards:not(.one) .pos { grid-column:1/-1; }
+    .cards:not(.one) .pos { grid-column:1; text-align:center; }
+    .cards:not(.one) .card { grid-column:1; }
+    .cards:not(.one) .slot > div { grid-column:2; }
     .cards:not(.one) .read { margin-top:0; }
   }
   @media (prefers-reduced-motion:reduce) {
@@ -406,7 +425,7 @@
       <h2 tabindex="-1">어떤 사이가 궁금하세요?</h2>
     </header>
     <fieldset class="moods who" id="sajuWho">
-      <legend class="dim">사주풀이 고르기</legend>
+      <legend class="sr">사주풀이 고르기</legend>
       <label><input type="radio" name="who" value="self" checked><span>나 자신</span></label>
       <label><input type="radio" name="who" value="friend"><span>친구와</span></label>
       <label><input type="radio" name="who" value="love"><span>연인과</span></label>
@@ -569,8 +588,8 @@
         </fieldset>
         <label>먼저 고를 분 (선택)<input id="matchA" autocomplete="off" maxlength="8" placeholder="이름이나 별명"></label>
         <label>다음에 고를 분 (선택)<input id="matchB" autocomplete="off" maxlength="8" placeholder="이름이나 별명"></label>
+        <button class="again go">카드 펼치기</button>
       </div>
-      <button class="again go">카드 펼치기</button>
     </form>
   </section>
 
@@ -1170,6 +1189,7 @@ function show(phase) {
   if (phase !== 'home' && !history.state?.inside) history.pushState({ inside: true }, '');
   else if (phase === 'home' && history.state?.inside) history.back();
 }
+new ResizeObserver(() => document.body.classList.toggle('tall', document.documentElement.scrollHeight > innerHeight + 4)).observe(document.querySelector('main'));
 history.scrollRestoration = 'manual';
 if (history.state?.inside) history.replaceState(null, ''); // 새로고침하면 첫 화면에서 다시 시작한다
 window.addEventListener('popstate', () => { if (!history.state?.inside && document.body.dataset.phase !== 'home') show('home'); });
@@ -1266,7 +1286,7 @@ function finish() {
   const [comfort, advice, future] = count === 1 ? [[], [adviceOf(main)], [futureOf(main)]] : weave(cards);
   const parts = voices([opening, ...comfort], advice, future);
   $('readHint').textContent = '';
-  $('summary').innerHTML = `<p class="flow">${keys.join(' → ')}</p>${sections(parts)}`;
+  $('summary').innerHTML = `<p class="flow">${keys.map(keep).join(' →\u00A0')}</p>${sections(parts)}`;
   $('closing').hidden = false;
   $('again').hidden = $('toShare').hidden = false;
   save('tarot', { topic, mood, cards });
@@ -1311,8 +1331,11 @@ function deal() {
   setTimeout(() => picks.classList.remove('dealing'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 2700);
 }
 
+// 줄이 바뀌어도 떨어지지 않게 묶는다. keep: 말 전체, tail: 마지막 두 낱말(한 낱말만 다음 줄에 남지 않게)
+const keep = text => text.replace(/ /g, '\u00A0');
+const tail = text => text.replace(/ ([^ <>]+(?:<\/b>)?)$/, '\u00A0$1');
 const sections = parts => `<div class="deep">${parts.map(([title, lines, cls]) =>
-  `<section><h3>${title}</h3>${lines.map(l => `<p${cls ? ` class="${cls}"` : ''}>${l}</p>`).join('')}</section>`).join('')}</div>`;
+  `<section><h3>${title}</h3>${lines.map(l => `<p${cls ? ` class="${cls}"` : ''}>${tail(l)}</p>`).join('')}</section>`).join('')}</div>`;
 
 const sources = list => `<details class="more"><summary>참고한 연구</summary>${list.map(l => `<p class="fine">${l}</p>`).join('')}</details>`;
 const SAJU_SOURCES = [
@@ -1374,7 +1397,7 @@ function toLunar({ y, m, d }) {
 }
 const lunarText = birth => {
   const l = toLunar(birth);
-  return l ? ` (음력 ${l.y === birth.y ? '' : `${l.y}년 `}${l.leap ? '윤' : ''}${l.m}월 ${l.d}일)` : '';
+  return l ? ' ' + keep(`(음력 ${l.y === birth.y ? '' : `${l.y}년 `}${l.leap ? '윤' : ''}${l.m}월 ${l.d}일)`) : '';
 };
 
 // ───────── 이름 한자 고르기 ─────────
@@ -1555,8 +1578,8 @@ function showPair() {
   const saju = results.saju, kind = saju.who, { label } = WHO[kind], other = saju[kind];
   const mine = readSaju(saju), theirs = other.y ? readSaju(other) : null;
   const day = b => `${b.y}년 ${b.m}월 ${b.d}일`;
-  $('sajuTitle').textContent = theirs ? `${josa(mine.stem[2], '과', '와')} ${josa(theirs.stem[2], '이', '가')} 만난 사이` : `${josa(mine.stem[2], '을', '를')} 닮은 당신과 ${label}`;
-  $('sajuBirth').textContent = `양력으로 나 ${day(saju)} · ${other.name || label}${theirs ? ' ' + day(other) : ''}`; // 상대 이름은 자유롭게 적으므로 textContent로만 넣는다
+  $('sajuTitle').textContent = theirs ? `${keep(josa(mine.stem[2], '과', '와'))} ${keep(josa(theirs.stem[2], '이', '가'))} 만난\u00A0사이` : `${keep(josa(mine.stem[2], '을', '를'))} 닮은 당신과\u00A0${label}`;
+  $('sajuBirth').textContent = keep(`나 ${theirs ? '양력 ' : ''}${day(saju)}`) + ' · ' + keep(`${other.name || label}${theirs ? ' 양력 ' + day(other) : ''}`); // 상대 이름은 자유롭게 적으므로 textContent로만 넣는다
   $('sajuBody').innerHTML = (theirs ? `<div class="pillars two">${[['나', mine.p.day], [label, theirs.p.day]].map(pillarColumn).join('')}</div>` : '')
     + sections(voices(...weavePair(mine, theirs, kind)))
     + `<p class="fine">${theirs ? '' : `${label}의 생일 없이 당신의 사주만으로 풀이했습니다. `}사주를 간단히 줄인 풀이입니다. 사주로 인연의 앞날을 맞힐 수 있다고 과학으로 확인된 것은 아니니 재미로 즐겨 주세요.</p>`;
@@ -1575,8 +1598,8 @@ function showSelf() {
   const now = new Date().getFullYear(), yp = pillar(now - 4);
   const turn = mod((yp.s >> 1) - me, 5);
   const named = nameLines(birth), written = named.length ? [...birth.name].map((ko, i) => birth.hanja[i] || ko).join('') : '';
-  $('sajuTitle').textContent = `${birth.name ? birth.name + '님, ' : ''}${josa(stem[2], '을', '를')} 닮은 사람`;
-  $('sajuBirth').textContent = `${written ? written + ', ' : ''}양력 ${birth.y}년 ${birth.m}월 ${birth.d}일${lunarText(birth)}${birth.hour === null ? '' : ', ' + HOURS[birth.hour + 1][1].split(' (')[0]}`;
+  $('sajuTitle').textContent = `${birth.name ? birth.name + '님, ' : ''}${keep(josa(stem[2], '을', '를'))} 닮은\u00A0사람`;
+  $('sajuBirth').textContent = `${written ? written + ', ' : ''}${keep(`양력 ${birth.y}년 ${birth.m}월 ${birth.d}일`)}${lunarText(birth)}${birth.hour === null ? '' : ', ' + HOURS[birth.hour + 1][1].split(' (')[0]}`;
   $('sajuBody').innerHTML = `<div class="pillars">${[['태어난 시', p.time], ['태어난 날', p.day], ['태어난 달', p.month], ['태어난 해', p.year]].map(pillarColumn).join('')}</div>
     <p class="five">${FIVE.map((f, i) => `<span class="f${i}">${f.name} <b>${tally[i]}</b></span>`).join('')}</p>` + sections([
     ...voices(
@@ -1808,7 +1831,7 @@ const BONDS = {
 };
 
 const plain = text => text.replace(/[<>&"'`]/g, '').trim();
-const callOf = (name, order) => name ? `${name}님` : `${order} 번째 분`;
+const callOf = (name, order) => keep(name ? `${name}님` : `${order} 번째 분`);
 let pair = null; // { bond, names: [첫째, 둘째], hands: [[카드 셋], [카드 셋]], shared: 카드 }
 
 const HAND_HINTS = ['첫 장은 상대를 향한 내 마음입니다.', '둘째 장은 내가 바라는 것입니다.', '셋째 장은 내가 줄 수 있는 것입니다.'];
@@ -1858,13 +1881,13 @@ function showMatch(openAll = false) {
     const text = MATCH[c.id][c.rev ? 1 : 0][place];
     return [place === 1 ? `${josa(text, '을', '를')} 바라고 있습니다.` : place === 2 ? `${josa(text, '을', '를')} 건넬 수 있습니다.` : text];
   };
-  $('matchTitle').textContent = `${BONDS[bond].title}, 두 사람의 궁합`;
+  $('matchTitle').textContent = `${BONDS[bond].title}, 두\u00A0사람의 궁합`;
   $('matchHint').textContent = '각자 자기 카드를 눌러 뒤집으세요.';
   $('matchClosing').hidden = true;
   $('matchCards').replaceChildren(...PLACES.map(([title, tieLine], place) => {
     let closed = 2;
     const box = block(title, names.map((who, n) => makeSlot(hands[n][place], `${who}, ${title}`, who, () => linesOf(hands[n][place], place), () => {
-      if (--closed === 0) box.querySelector('[data-tie]').innerHTML = `<p class="tie">${tieLine(...names, hands[0][place], hands[1][place])}</p>`;
+      if (--closed === 0) box.querySelector('[data-tie]').innerHTML = `<p class="tie">${tail(tieLine(...names, hands[0][place], hands[1][place]))}</p>`;
       opened();
     })), true);
     return box;
@@ -1985,7 +2008,7 @@ function weaveAll({ saju, mbti: type, mbtiShare, tarot: { cards, topic: about } 
 
 function showTotal() {
   const { saju, mbti, tarot } = results;
-  $('totalLine').textContent = `${saju.name ? saju.name + '님, ' : ''}${readSaju(saju).stem[2]} · ${mbti} · ${CARDS[tarot.cards[tarot.cards.length === 3 ? 1 : 0].id][0]}`;
+  $('totalLine').textContent = `${saju.name ? saju.name + '님, ' : ''}${keep(readSaju(saju).stem[2])}\u00A0· ${mbti}\u00A0· ${CARDS[tarot.cards[tarot.cards.length === 3 ? 1 : 0].id][0]}`;
   $('totalBody').innerHTML = sections(weaveAll(results))
     + '<p class="fine">세 가지 풀이를 엮은 이야기입니다. 재미로 즐겨 주세요.</p>';
   show('total');
@@ -1993,7 +2016,7 @@ function showTotal() {
 
 // ───────── 결과를 이미지로 저장하고 공유하기 ─────────
 const loadImage = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-const textOf = e => e ? e.textContent.trim().replace(/\s+/g, ' ') : '';
+const textOf = e => e ? e.textContent.trim().replace(/[^\S\u00A0]+/g, ' ') : '';
 // 지금 보이는 결과 화면을 그림 한 장으로 그린다. 생일은 남에게 보일 수 있어 넣지 않는다
 async function drawResult() {
   const phase = document.body.dataset.phase, box = $(phase), W = 1080, PAD = 70, GAP = 28;
