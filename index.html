@@ -96,6 +96,9 @@
   .hanja label:hover span { border-color:var(--gold); }
   .hanja input:checked + span { background:var(--gold); color:#2c2038; }
   .hanja input:focus-visible + span { outline:2px solid var(--gold); outline-offset:3px; }
+  .moods.who { margin:20px 0 0; }
+  .moods.who span { padding:9px 18px; font-size:1rem; }
+  .pillars.two { grid-template-columns:repeat(2,1fr); max-width:220px; }
   .error { color:var(--lotus); }
   .pillars { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:420px; margin:24px auto 0; }
   .pillars div { display:grid; gap:6px; }
@@ -355,18 +358,35 @@
 
   <section id="saju" hidden>
     <header>
-      <h2 tabindex="-1">언제 태어나셨나요?</h2>
+      <h2 tabindex="-1">어떤 사이가 궁금하세요?</h2>
     </header>
+    <fieldset class="moods who" id="sajuWho">
+      <legend class="dim">사주풀이 고르기</legend>
+      <label><input type="radio" name="who" value="self" checked><span>나 자신</span></label>
+      <label><input type="radio" name="who" value="friend"><span>친구와</span></label>
+      <label><input type="radio" name="who" value="love"><span>연인과</span></label>
+    </fieldset>
     <form class="form" id="sajuForm">
       <div class="fields">
-        <label>이름 (선택)<input id="nameKo" autocomplete="off" maxlength="5" placeholder="성까지 한글로, 예: 김민준"></label>
+        <label id="nameField">이름 (선택)<input id="nameKo" autocomplete="off" maxlength="5" placeholder="성까지 한글로, 예: 김민준"></label>
         <fieldset class="birth">
-          <legend>생년월일 (양력)</legend>
+          <legend id="birthLegend">생년월일 (양력)</legend>
           <select id="birthY" aria-label="태어난 해"></select>
           <select id="birthM" aria-label="태어난 달"></select>
           <select id="birthD" aria-label="태어난 날"></select>
         </fieldset>
-        <label>태어난 시간<select id="birthH"></select></label>
+        <label><span id="hourLabel">태어난 시간</span><select id="birthH"></select></label>
+        <div class="fields" id="otherFields" hidden>
+          <label><span id="otherNameLabel"></span><input id="otherName" autocomplete="off" maxlength="10"></label>
+          <fieldset class="birth">
+            <legend id="otherLegend"></legend>
+            <select id="otherY"></select>
+            <select id="otherM"></select>
+            <select id="otherD"></select>
+          </fieldset>
+          <label><span id="otherHourLabel"></span><select id="otherH"></select></label>
+          <p class="fine">생일을 모르면 비워 두세요. 당신의 사주만으로 풀어 드립니다.</p>
+        </div>
         <p class="error go" id="sajuError" role="alert" hidden></p>
         <button class="again go">사주 풀이 보기</button>
         <p class="fine go">이름과 생일은 이 브라우저 안에서만 쓰고, 탭을 닫으면 지워집니다.</p>
@@ -385,6 +405,7 @@
       <p class="dim" id="sajuBirth"></p>
     </header>
     <div id="sajuBody"></div>
+    <div class="nav" id="sajuOthers"></div>
   </section>
 
   <section id="mbtiIntro" hidden>
@@ -758,6 +779,73 @@ const POWER = {
   even:'이쪽저쪽 다 헤아리느라 마음이 바쁘셨을 것입니다. 나아갈 때와 물러설 때를 아는 것은 귀한 복입니다.',
   soft:'둘레의 표정과 기운을 다 느끼느라 쉽게 지치셨을 것입니다. 약한 것이 아니라 그만큼 결이 고운 사람입니다.'
 };
+// ───────── 친구, 연인과의 사주 ─────────
+const WHO = {
+  self:{ tab:'나 자신의 풀이' },
+  friend:{ tab:'친구와의 풀이', label:'친구', they:'친구' },
+  love:{ tab:'연인과의 풀이', label:'연인', they:'그 사람' }
+};
+// 상대의 타고난 기운이 나에게 갖는 뜻(순서는 YEAR_LUCK과 같다): [위로, 조언, 예지]
+const BOND = {
+  friend:[
+    ['말하지 않아도 통하는 사이라, 한번 어긋나면 더 서운하셨을 것입니다. 닮았기에 아픈 곳도 서로 알아보는 두 사람입니다.','누가 앞서는지 재지 말고 나란히 걸으세요. 친구의 기쁨을 먼저 축하하면 당신의 기쁨도 커집니다.','같은 꿈을 이야기하는 날이 올 것입니다. 둘이 함께 벌인 일이 오래 웃을 추억이 됩니다.'],
+    ['먼저 챙기고 먼저 연락하느라 가끔은 허전하셨을 것입니다. 당신의 정성은 친구의 마음에 차곡차곡 쌓여 있습니다.','주는 만큼 바라는 것도 말하세요. 친구는 당신의 마음을 몰라서 묻지 못했을지도 모릅니다.','당신이 응원한 친구가 활짝 피어날 것입니다. 그 기쁜 자리에서 당신을 가장 먼저 찾습니다.'],
+    ['걱정해서 건넨 말이 잔소리로 들려 속상한 날이 있었을 것입니다. 그 말 속의 애정을 압니다.','고쳐 주려는 마음을 잠시 내려놓고 끝까지 들어 주세요. 답보다 당신의 귀가 더 필요한 날이 있습니다.','당신의 한마디가 흔들리는 친구를 붙잡아 줄 것입니다. 그날 이후 두 사람은 한결 깊어집니다.'],
+    ['친구의 솔직한 말에 남몰래 작아진 날이 있었을 것입니다. 맞춰 주느라 애쓴 당신의 마음도 소중합니다.','싫은 것은 싫다고 웃으며 말하세요. 편하게 거절할 수 있어야 오래 곁에 머물 수 있습니다.','그 친구의 곧은 말이 당신을 한 뼘 자라게 할 것입니다. 어려운 고비에서 믿을 만한 편이 되어 줍니다.'],
+    ['받기만 하는 것 같아 미안했던 날이 있었을 것입니다. 당신이 곁에 있는 것만으로 친구도 힘을 얻었습니다.','고맙다는 말을 아끼지 마세요. 짧은 안부 하나가 친구에게는 큰 선물입니다.','힘든 날 가장 먼저 달려올 사람이 그 친구일 것입니다. 친구가 건넨 말에서 새 길이 열립니다.']
+  ],
+  love:[
+    ['서로 너무 닮아, 같은 자리에서 고집을 부리다 지친 날이 있었을 것입니다. 그만큼 서로의 마음을 깊이 아는 사이입니다.','이기고 지는 것을 셈하지 마세요. 먼저 내민 손이 지는 것이 아니라 사랑을 지키는 것입니다.','한곳을 바라보며 나란히 걷는 날이 올 것입니다. 가장 가까운 벗 같은 사랑이 됩니다.'],
+    ['더 많이 사랑하는 쪽이 나인 것 같아 외로운 밤이 있었을 것입니다. 아낌없이 준 마음은 부끄러운 것이 아닙니다.','다 내어 주기 전에 당신 몫의 마음을 남겨 두세요. 받고 싶은 것도 다정하게 말해도 됩니다.','당신의 온기로 그 사람이 환하게 피어날 것입니다. 이번에는 그 사람이 당신을 안아 줍니다.'],
+    ['잘해 주고 싶은 마음이 앞서 그 사람을 재촉한 날이 있었을 것입니다. 그만큼 놓치고 싶지 않았던 것이지요.','이끌려 하기보다 그 사람의 속도를 물어봐 주세요. 느슨하게 잡은 손이 더 오래갑니다.','당신의 든든함에 그 사람이 마음을 놓을 것입니다. 함께 그린 약속이 하나씩 모양을 갖춥니다.'],
+    ['그 사람 앞에서 자꾸 조심스러워지고 스스로를 낮춘 날이 있었을 것입니다. 있는 그대로의 당신도 충분히 사랑받을 사람입니다.','맞추기만 하지 말고 당신의 마음도 꺼내 놓으세요. 당신을 아끼는 사람은 그 말을 기다립니다.','설렘이 믿음으로 바뀌는 때가 올 것입니다. 당신이 솔직해지는 만큼 그 사람도 곁을 내어 줍니다.'],
+    ['사랑받으면서도 이 마음이 식을까 불안한 날이 있었을 것입니다. 당신은 그 마음을 받아도 되는 사람입니다.','받은 마음에 꼭 대답해 주세요. 고맙다, 좋다는 말 한마디가 그 사람을 살게 합니다.','지친 날 돌아가 쉴 품이 되어 줄 것입니다. 그 사람 곁에서 잊고 있던 당신의 웃음이 돌아옵니다.']
+  ]
+};
+// 두 사람의 태어난 날(천간)이 짝을 이룰 때의 예지
+const TWINED = {
+  friend:'드물게 서로를 끌어당기는 인연입니다. 한동안 멀어져도 다시 만나면 어제 본 듯 웃게 될 것입니다.',
+  love:'드물게 서로를 끌어당기는 인연입니다. 먼 길을 돌더라도 두 마음은 자꾸 같은 곳을 향할 것입니다.'
+};
+// 두 사람의 태어난 날(지지)이 만나는 모양에 따른 예지
+const SEAT = {
+  friend:{
+    pair:'함께 있으면 마음이 놓이는 자리입니다. 비밀 하나를 나눈 뒤로 더없이 편한 사이가 될 것입니다.',
+    trio:'둘이 손을 잡으면 일이 술술 풀릴 것입니다. 미뤄 둔 여행이나 배움을 함께 시작하기 좋습니다.',
+    same:'비슷한 때에 웃고 비슷한 때에 지칠 것입니다. 한 사람이 먼저 쉬자고 하면 둘 다 살아납니다.',
+    clash:'생각이 크게 엇갈리는 날도 올 것입니다. 하루를 묵힌 뒤 마주 앉으면, 몰랐던 속마음을 듣게 됩니다.',
+    calm:'빠르게 타오르지 않아도 천천히 깊어질 것입니다. 몇 해 뒤 돌아보면 늘 그 자리에 있던 친구입니다.'
+  },
+  love:{
+    pair:'함께 있는 시간이 집처럼 편안해질 것입니다. 별일 없는 저녁이 두 사람에게 가장 좋은 추억이 됩니다.',
+    trio:'둘이 뜻을 모으면 바라던 일이 한결 가까워질 것입니다. 함께 세운 작은 계획부터 이루어집니다.',
+    same:'거울을 보듯 서로의 마음을 알아챌 것입니다. 익숙함 속에 설렘 하나를 심으면 오래도록 새롭습니다.',
+    clash:'서로 다른 바람이 부딪히는 날도 올 것입니다. 한 걸음 물러섰다 다시 이야기하면 그 다름이 끌림이 됩니다.',
+    calm:'물이 스미듯 조용히 깊어질 것입니다. 서두르지 않은 하루하루가 단단한 믿음이 됩니다.'
+  }
+};
+// 상대의 생일을 모를 때 내 사주만으로 건네는 말: [위로, 조언, 예지]. 친구는 내가 타고난 기운(FIVE 순서), 연인은 짝의 자리인 일지가 나에게 갖는 뜻(YEAR_LUCK 순서)
+const ALONE = {
+  friend:[
+    ['친구를 위해 늘 앞장서느라 뒤돌아볼 틈이 없으셨지요. 당신을 믿고 따라온 사람들이 있습니다.','친구에게도 당신을 도울 기회를 주세요. 기대는 모습에 오히려 더 가까워집니다.','함께 자라는 친구가 곁에 남을 것입니다. 오래된 인연이 새 가지를 냅니다.'],
+    ['분위기를 살리고 돌아온 밤, 혼자 허전한 날이 있었을 것입니다. 웃기지 않아도 친구들은 당신을 좋아합니다.','욱하는 마음이 일 때는 한 번만 숨을 고르세요. 따뜻한 말은 그다음에 해도 늦지 않습니다.','당신의 환한 마음을 보고 반가운 친구가 다시 찾아올 것입니다.'],
+    ['친구들의 하소연을 다 받아 주느라 무거우셨을 것입니다. 당신 이야기를 들어 줄 사람도 필요합니다.','이번에는 당신이 먼저 고민을 꺼내세요. 친구는 당신이 기대 주기를 기다리고 있습니다.','한결같은 당신 곁으로 떠났던 친구도 돌아올 것입니다. 그 자리가 모두의 쉼터가 됩니다.'],
+    ['가볍게 넘기지 못한 말 한마디가 오래 남았을 것입니다. 그만큼 사람을 진심으로 대해 온 당신입니다.','서운함에 문을 닫기 전에 이유를 한 번만 물어보세요. 뜻밖의 사정이 있을 수 있습니다.','수는 적어도 끝까지 의리를 지킬 친구가 남을 것입니다.'],
+    ['괜찮다며 웃어넘긴 일들이 속에 고여 있었을 것입니다. 당신의 깊은 속을 알고 싶어 하는 친구가 있습니다.','짐작으로 헤아리지 말고 말로 확인하세요. 물어보면 생각보다 가벼운 일일 것입니다.','속마음을 나눌 친구와 밤새 이야기하는 날이 올 것입니다. 고여 있던 마음이 시원하게 흐릅니다.']
+  ],
+  love:[
+    ['사랑 앞에서도 당신답게 서 있으려 애쓰셨지요. 기대지 못해 외로운 날도 있었을 것입니다.','혼자 정하지 말고 둘이 함께 정하세요. 작은 것부터 물어보면 마음이 열립니다.','벗처럼 편안하고 나란한 사랑이 자리를 잡을 것입니다.'],
+    ['사랑하는 이에게 다 퍼 주고 빈손으로 돌아온 날이 있었을 것입니다. 그 다정함은 결코 헛되지 않습니다.','표현이 서툰 상대라면 바라는 것을 콕 집어 말해 주세요. 알게 되면 해 주고 싶어 합니다.','당신의 표현이 사랑을 활짝 피울 것입니다. 함께 웃는 날이 눈에 띄게 늘어납니다.'],
+    ['사랑을 지키려고 현실의 무게까지 짊어지셨을 것입니다. 그 책임감이 당신의 사랑이었습니다.','해 주는 일보다 함께 있는 시간을 늘리세요. 그 사람이 바라는 것은 당신의 곁입니다.','손에 잡히는 약속이 오갈 것입니다. 두 사람의 내일이 조금씩 또렷해집니다.'],
+    ['상대의 눈치를 살피느라 하고 싶은 말을 삼킨 날이 있었을 것입니다. 당신의 마음도 똑같이 귀합니다.','편하지 않은 일에는 멈추자고 말하세요. 당신을 아끼는 사람은 그 말을 존중합니다.','믿음직한 마음이 당신 곁을 지킬 것입니다. 긴장이 풀린 자리에 깊은 정이 듭니다.'],
+    ['사랑받고 싶다는 말을 꺼내기 어려웠을 것입니다. 바라는 마음은 욕심이 아닙니다.','챙김을 받았다면 기쁜 얼굴을 숨기지 마세요. 당신의 웃음이 그 사람에게 가장 큰 답입니다.','당신을 따뜻하게 품어 줄 사랑이 깊어질 것입니다. 그 품에서 마음이 쉬어 갑니다.']
+  ]
+};
+// 올해의 기운이 나에게 갖는 뜻(YEAR_LUCK 순서)에 따른 관계의 예지
+const YEAR_BOND = {
+  friend:['오래 못 본 친구와 다시 이어질 것입니다. 먼저 건넨 안부가 문을 엽니다.','함께 웃고 떠드는 자리가 늘어날 것입니다. 당신의 말솜씨가 사람들을 모읍니다.','친구와 함께한 일이 작은 결실을 맺을 것입니다. 몫을 미리 나누면 우정도 지켜집니다.','친구가 당신을 믿고 중요한 부탁을 해 올 것입니다. 할 수 있는 만큼만 맡으면 서로 편안합니다.','당신을 살뜰히 챙겨 줄 친구가 가까이 다가올 것입니다. 사양하지 말고 받아 주세요.'],
+  love:['친구처럼 편한 시간이 둘 사이를 다시 이어 줄 것입니다. 다른 사람과 견주지 않을 때 더 깊어집니다.','참아 온 마음을 표현하게 될 것입니다. 그 고백이 두 사람 사이에 봄을 부릅니다.','함께할 내일을 이야기하게 될 것입니다. 작은 약속을 지킬 때마다 믿음이 자랍니다.','관계를 더 진지하게 바라볼 때가 올 것입니다. 서두르지 않고 마음을 확인하면 단단해집니다.','아낌받는다는 느낌이 깊어질 것입니다. 마음 놓고 기대는 순간 사랑이 한 걸음 다가옵니다.']
+};
 const HOURS = [['','모름'],['0','자시 (00:00~01:29)'],['1','축시 (01:30~03:29)'],['2','인시 (03:30~05:29)'],['3','묘시 (05:30~07:29)'],['4','진시 (07:30~09:29)'],['5','사시 (09:30~11:29)'],['6','오시 (11:30~13:29)'],['7','미시 (13:30~15:29)'],['8','신시 (15:30~17:29)'],['9','유시 (17:30~19:29)'],['10','술시 (19:30~21:29)'],['11','해시 (21:30~23:29)'],['12','밤 자시 (23:30~23:59)']];
 
 const mod = (n, m) => ((n % m) + m) % m;
@@ -1113,10 +1201,12 @@ const MBTI_SOURCES = [
 const fill = (id, items) => { $(id).innerHTML = items.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
 const upTo = (n, unit) => [['', unit], ...Array.from({ length: n }, (_, i) => [i + 1, `${i + 1}${unit}`])];
 const thisYear = new Date().getFullYear();
-fill('birthY', [['', '년'], ...Array.from({ length: thisYear - 1919 }, (_, i) => [thisYear - i, `${thisYear - i}년`])]);
-fill('birthM', upTo(12, '월'));
-fill('birthD', upTo(31, '일'));
-fill('birthH', HOURS);
+['birth', 'other'].forEach(who => {
+  fill(who + 'Y', [['', '년'], ...Array.from({ length: thisYear - 1919 }, (_, i) => [thisYear - i, `${thisYear - i}년`])]);
+  fill(who + 'M', upTo(12, '월'));
+  fill(who + 'D', upTo(31, '일'));
+  fill(who + 'H', HOURS);
+});
 
 // ───────── 이름 한자 고르기 ─────────
 const parseHanja = (text = '') => text.split('|').filter(Boolean).map(s => {
@@ -1135,17 +1225,27 @@ function hanjaChoices(name) {
 }
 const readName = () => $('nameKo').value.replace(/\s/g, '');
 const isHangul = name => /^[가-힣]{2,5}$/.test(name);
-function readBirth() {
-  const [y, m, d] = ['birthY', 'birthM', 'birthD'].map(id => Number($(id).value)), h = $('birthH').value;
+function readBirth(who = 'birth') {
+  const [y, m, d] = ['Y', 'M', 'D'].map(k => Number($(who + k).value)), h = $(who + 'H').value;
   return { y, m, d, hour: h === '' ? null : Number(h) };
 }
+function writeBirth(who, { y, m, d, hour = null } = {}) {
+  $(who + 'Y').value = y || ''; $(who + 'M').value = m || ''; $(who + 'D').value = d || ''; $(who + 'H').value = hour ?? '';
+}
+const birthError = (birth, whose = '') => {
+  const { y, m, d } = birth;
+  return !y || !m || !d ? `${whose}태어난 해와 달, 날을 모두 골라 주세요.`
+    : !realDate(birth) ? `${y}년 ${m}월에는 ${d}일이 없습니다. ${whose}태어난 날짜를 다시 골라 주세요.`
+    : new Date(y, m - 1, d) > new Date() ? `아직 오지 않은 날짜입니다. ${whose}태어난 날짜를 다시 골라 주세요.` : '';
+};
 const realDate = ({ y, m, d }) => Boolean(y && m && d) && new Date(y, m - 1, d).getDate() === d;
 
 const motherOf = five => (five + 4) % 5; // 나무는 물이, 불은 나무가 낳는다
+let who = 'self'; // 지금 고른 사주풀이(WHO의 열쇠)
 let chosenHanja = []; // [{ ko, char }] 글자 자리마다 고른 한자
 function renderHanja() {
   const name = readName(), birth = readBirth(), box = $('hanjaBox');
-  box.hidden = !isHangul(name);
+  box.hidden = who !== 'self' || !isHangul(name);
   $('sajuForm').classList.toggle('split', !box.hidden);
   if (box.hidden) return;
   let lacking = [];
@@ -1191,30 +1291,108 @@ function nameLines(saju, brief) {
   return [picked.map((c, i) => c ? `<b>${c.char}</b> ${c.mean} ${name[i]}` : name[i]).join(', '), ...(given.length ? [support] : [])];
 }
 
+// 나 자신, 친구, 연인 가운데 고른 것에 맞춰 입력 칸을 바꾼다. 상대 정보는 친구와 연인을 따로 기억한다
+const others = { friend: results.saju?.friend, love: results.saju?.love };
+function setWho(next) {
+  who = next;
+  document.querySelector(`input[name=who][value=${who}]`).checked = true;
+  const alone = who === 'self', { label } = WHO[who];
+  $('nameField').hidden = !alone;
+  $('otherFields').hidden = alone;
+  $('birthLegend').textContent = `${alone ? '' : '내 '}생년월일 (양력)`;
+  $('hourLabel').textContent = `${alone ? '' : '내가 '}태어난 시간`;
+  if (!alone) {
+    $('otherNameLabel').textContent = `${label} 이름이나 별명 (선택)`;
+    $('otherLegend').textContent = `${label} 생년월일 (양력, 선택)`;
+    $('otherHourLabel').textContent = `${josa(label, '이', '가')} 태어난 시간`;
+    [['Y', '해'], ['M', '달'], ['D', '날']].forEach(([k, t]) => $('other' + k).setAttribute('aria-label', `${josa(label, '이', '가')} 태어난 ${t}`));
+    $('otherName').value = others[who]?.name || '';
+    writeBirth('other', others[who]);
+  }
+  $('sajuError').hidden = true;
+  renderHanja();
+}
+$('sajuWho').addEventListener('change', e => setWho(e.target.value));
+$('otherFields').addEventListener('input', () => { others[who] = { ...readBirth('other'), name: $('otherName').value.trim() }; });
+
 $('sajuForm').addEventListener('submit', e => {
   e.preventDefault();
-  const birth = readBirth(), { y, m, d } = birth, name = readName();
+  const birth = readBirth(), alone = who === 'self', other = alone ? null : { ...readBirth('other'), name: $('otherName').value.trim() };
+  let name = readName();
+  if (!alone && !isHangul(name)) name = ''; // 이름 칸이 보이지 않을 때는 고쳐 달라고 할 수 없다
   const error = name && !isHangul(name) ? '이름은 성까지 한글 두 글자에서 다섯 글자로 적어 주세요.'
-    : !y || !m || !d ? '태어난 해와 달, 날을 모두 골라 주세요.'
-    : !realDate(birth) ? `${y}년 ${m}월에는 ${d}일이 없습니다. 날짜를 다시 골라 주세요.`
-    : new Date(y, m - 1, d) > new Date() ? '아직 오지 않은 날짜입니다. 다시 골라 주세요.' : '';
+    : birthError(birth, alone ? '' : '내가 ')
+    || (other && (other.y || other.m || other.d) ? birthError(other, `${josa(WHO[who].label, '이', '가')} `) : '');
   $('sajuError').textContent = error;
   $('sajuError').hidden = !error;
   if (error) return;
-  save('saju', { ...birth, name, hanja: name ? chosenHanja.map(c => c.char) : [] });
+  const { friend, love } = results.saju || {};
+  save('saju', { ...birth, name, hanja: name ? chosenHanja.map(c => c.char) : [], friend, love, who, ...(other && { [who]: other }) });
   showSaju();
 });
 
+// 사주 결과 아래에서 다른 풀이로 옮겨 간다. 상대를 아직 적지 않았으면 입력 화면으로 간다
+function openSaju(next) {
+  if (next !== 'self' && !results.saju[next]) { setWho(next); show('saju'); return; }
+  save('saju', { ...results.saju, who: next });
+  showSaju();
+}
+$('sajuOthers').addEventListener('click', e => { if (e.target.dataset.who) openSaju(e.target.dataset.who); });
+
+const pillarCell = (ko, hanja, five) => `<span class="f${five}"><b>${hanja}</b>${ko}</span>`;
+const pillarColumn = ([label, c]) => `<div><small>${label}</small>${c ? pillarCell(STEMS[c.s][0], STEMS[c.s][1], c.s >> 1) + pillarCell(...BRANCHES[c.b]) : '<span>?</span><span>?</span>'}</div>`;
+
+// 태어난 날의 지지 둘이 만나는 모양: 육합, 삼합, 같은 글자, 충, 그 밖
+const seatOf = (a, b) => (a + b) % 12 === 1 ? 'pair' : a === b ? 'same' : mod(a - b, 4) === 0 ? 'trio' : mod(a - b, 12) === 6 ? 'clash' : 'calm';
+
+// 두 사람의 사주를 [위로, 조언, 예지]로 엮는다. other가 null이면 내 사주만으로 건넨다
+function weavePair(mine, other, kind) {
+  const now = new Date().getFullYear(), yp = pillar(now - 4), { they } = WHO[kind];
+  const year = `<b>${now}년, ${STEMS[yp.s][0]}${BRANCHES[yp.b][0]}년.</b> ${YEAR_BOND[kind][mod((yp.s >> 1) - mine.me, 5)]}`;
+  if (!other) {
+    const [comfort, advice, future] = ALONE[kind][kind === 'friend' ? mine.me : mod(BRANCHES[mine.p.day.b][2] - mine.me, 5)];
+    return [[comfort], [advice], [future, year]];
+  }
+  const [comfort, advice, future] = BOND[kind][mod(other.me - mine.me, 5)];
+  // 한 사람에게 가장 모자란 기운을 다른 사람이 둘 이상 지녔으면 서로를 채우는 사이로 본다
+  const fills = (from, to) => { const min = Math.min(...to.tally); return [0, 1, 2, 3, 4].filter(i => to.tally[i] === min && from.tally[i] > 1).sort((a, b) => from.tally[b] - from.tally[a])[0]; };
+  const got = fills(other, mine), gave = fills(mine, other);
+  return [
+    [comfort,
+      ...(got === undefined ? [] : [`당신에게 모자란 ${FIVE[got].name} 기운을 ${josa(they, '이', '가')} 품고 있습니다. 곁에 있으면 까닭 없이 든든했던 것은 그 때문입니다.`]),
+      ...(gave === undefined ? [] : [`당신이 지닌 ${FIVE[gave].name} 기운도 ${they}의 빈자리를 채워 주고 있습니다. 당신은 생각보다 훨씬 고마운 사람입니다.`])],
+    [advice],
+    [...(mod(other.p.day.s - mine.p.day.s, 10) === 5 ? [TWINED[kind]] : []), future, SEAT[kind][seatOf(mine.p.day.b, other.p.day.b)], year]
+  ];
+}
+
+function showPair() {
+  const saju = results.saju, kind = saju.who, { label } = WHO[kind], other = saju[kind];
+  const mine = readSaju(saju), theirs = other.y ? readSaju(other) : null;
+  const day = b => `${b.y}년 ${b.m}월 ${b.d}일`;
+  $('sajuTitle').textContent = theirs ? `${josa(mine.stem[2], '과', '와')} ${josa(theirs.stem[2], '이', '가')} 만난 사이` : `${josa(mine.stem[2], '을', '를')} 닮은 당신과 ${label}`;
+  $('sajuBirth').textContent = `나 ${day(saju)} · ${other.name || label}${theirs ? ' ' + day(other) : ''}`; // 상대 이름은 자유롭게 적으므로 textContent로만 넣는다
+  $('sajuBody').innerHTML = (theirs ? `<div class="pillars two">${[['나', mine.p.day], [label, theirs.p.day]].map(pillarColumn).join('')}</div>` : '')
+    + sections(voices(...weavePair(mine, theirs, kind)))
+    + `<p class="fine">${theirs ? '' : `${label}의 생일 없이 당신의 사주만으로 풀이했습니다. `}사주를 간단히 줄인 풀이입니다. 사주로 인연의 앞날을 맞힐 수 있다고 과학으로 확인된 것은 아니니 재미로 즐겨 주세요.</p>`;
+}
+
 function showSaju() {
+  const now = results.saju.who || 'self';
+  setWho(now); // ‘사주 다시 보기’를 누르면 같은 선택으로 돌아간다
+  $('sajuOthers').innerHTML = Object.keys(WHO).filter(k => k !== now).map(k => `<button class="again" data-who="${k}">${WHO[k].tab}</button>`).join('');
+  if (now === 'self') showSelf(); else showPair();
+  show('sajuResult');
+}
+
+function showSelf() {
   const birth = results.saju, { p, tally, me, stem, strong, weak, level, focus, helpful, need, needFive } = readSaju(birth);
   const now = new Date().getFullYear(), yp = pillar(now - 4);
   const turn = mod((yp.s >> 1) - me, 5);
-  const cell = (ko, hanja, five) => `<span class="f${five}"><b>${hanja}</b>${ko}</span>`;
-  const column = ([label, c]) => `<div><small>${label}</small>${c ? cell(STEMS[c.s][0], STEMS[c.s][1], c.s >> 1) + cell(...BRANCHES[c.b]) : '<span>?</span><span>?</span>'}</div>`;
   const named = nameLines(birth), written = named.length ? [...birth.name].map((ko, i) => birth.hanja[i] || ko).join('') : '';
   $('sajuTitle').textContent = `${birth.name ? birth.name + '님, ' : ''}${josa(stem[2], '을', '를')} 닮은 사람`;
   $('sajuBirth').textContent = `${written ? written + ', ' : ''}양력 ${birth.y}년 ${birth.m}월 ${birth.d}일${birth.hour === null ? '' : ', ' + HOURS[birth.hour + 1][1].split(' (')[0]}`;
-  $('sajuBody').innerHTML = `<div class="pillars">${[['태어난 시', p.time], ['태어난 날', p.day], ['태어난 달', p.month], ['태어난 해', p.year]].map(column).join('')}</div>
+  $('sajuBody').innerHTML = `<div class="pillars">${[['태어난 시', p.time], ['태어난 날', p.day], ['태어난 달', p.month], ['태어난 해', p.year]].map(pillarColumn).join('')}</div>
     <p class="five">${FIVE.map((f, i) => `<span class="f${i}">${f.name} <b>${tally[i]}</b></span>`).join('')}</p>` + sections([
     ...voices(
       [stem[3], level, GODS[focus][0]],
@@ -1222,8 +1400,16 @@ function showSaju() {
       [stem[5], `<b>${now}년, ${STEMS[yp.s][0]}${BRANCHES[yp.b][0]}년.</b> ${YEAR_LUCK[turn]}`, YEAR_TIDE[helpful.includes(turn) && turn !== focus ? 0 : 1]]),
     ...(named.length ? [['이름이 품은 뜻', named]] : [])
   ]) + `<p class="fine">${birth.hour === null ? '태어난 시를 빼고 여섯 글자로 풀이했습니다. ' : ''}사주를 간단히 줄인 풀이입니다. 사주로 성격이나 앞날을 맞힐 수 있다고 과학으로 확인된 것은 아니니 재미로 즐겨 주세요.</p>` + sources(SAJU_SOURCES);
-  show('sajuResult');
 }
+
+// 새로고침한 뒤에도 적어 둔 내 정보를 다시 묻지 않는다
+if (results.saju) {
+  const { name = '', hanja = [] } = results.saju;
+  writeBirth('birth', results.saju);
+  $('nameKo').value = name;
+  chosenHanja = [...name].map((ko, i) => ({ ko, char: hanja[i] || '' }));
+}
+setWho(results.saju?.who || 'self');
 
 // ───────── MBTI 화면 ─────────
 let answers = [], asked = QUESTIONS; // asked: 이번에 묻는 문항
